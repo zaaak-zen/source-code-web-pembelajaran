@@ -293,12 +293,12 @@ a {
 }
 
 .eyebrow::before,
-.section-eyebrow::before {
+.section-.eyebrow::before {
+  display: none;
   content: "";
   width: 28px;
   height: 1px;
-  flex-shrink: 0;
-  background-color: currentColor;
+  background: ...;
 }
 
 .section-title,

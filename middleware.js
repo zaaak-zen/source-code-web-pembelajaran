@@ -48,7 +48,12 @@ export async function middleware(request) {
     tujuan.pathname = "/guru/login";
     tujuan.search = "galat=sesi";
 
-    const respons = NextResponse.redirect(tujuan);
+    // Hanya halaman guru yang dialihkan. Halaman umum tetap terbuka.
+    if (!perluMasuk && request.method !== "GET") return NextResponse.next();
+
+    const respons = perluMasuk
+      ? NextResponse.redirect(tujuan)
+      : NextResponse.next();
 
     // Buang semua cookie sesi Supabase dan penanda mulai.
     const namaSesi = request.cookies

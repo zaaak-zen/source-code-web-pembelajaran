@@ -38,9 +38,11 @@ const creatorGroup = {
       foto: "/tim/tirtarakha/rakha.jpeg",
       video: { src: "/tim/tirtarakha/rakha.mp4", poster: "/tim/tirtarakha/rakha.jpeg" },
       lagu: "/tim/tirtarakha/lagu.mp3",
-      laguJudul: "Confident - Justin Bieber",
-      pesanProfile:
-        "Terima kasih sudah mampir ke profil saya. Semoga karyanya bermanfaat.",
+      laguJudul: "Just a dream - Xeva Al Gazel",
+      pesanProfile: [
+        "Ngoding di kertas ga bisa di run pake F5",
+      ].join("\n"),
+      tandaTangan: "Garut, 2 November 2026",
     },
     {
       name: "Rivana Ahmad Gustiawan",
@@ -50,8 +52,10 @@ const creatorGroup = {
       video: { src: "/tim/rivana/rivana.mp4", poster: "/tim/rivana/rivana.jpeg" },
       lagu: "/tim/rivana/lagu.mp3",
       laguJudul: "To the bone — Pamungkas",
-      pesanProfile:
-        "Terima kasih sudah mampir ke profil saya. Semoga karyanya bermanfaat.",
+      pesanProfile: [
+        "Bukan aku orangnya ya ra?",
+      ].join("\n"),
+      tandaTangan: "Garut, 2 November 2026",
     },
     {
       name: "Aditya Arief Maulana",
@@ -61,8 +65,10 @@ const creatorGroup = {
       video: { src: "/tim/aditya/adit.mp4", poster: "/tim/aditya/adit.jpeg" },
       lagu: "/tim/aditya/lagu.mp3",
       laguJudul: "The cure — Olivia Rodrigo",
-      pesanProfile:
-        "Terima kasih sudah mampir ke profil saya. Semoga karyanya bermanfaat.",
+      pesanProfile: [
+        "it will never be the cure",
+      ].join("\n"),
+      tandaTangan: "Garut, 2 November 2026",
     },
     {
       name: "Muhammad Hamdan",

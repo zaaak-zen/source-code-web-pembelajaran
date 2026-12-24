@@ -323,3 +323,39 @@ alter table public.kode_riwayat enable row level security;
 -- drop function if exists public.buat_profil();
 -- drop function if exists public.peran_saya();
 -- drop table if exists public.profiles;
+
+-- 11. Teks PDF materi --------------------------------------------------------
+-- Teks isi lampiran PDF yang sudah diekstrak, dipecah menjadi potongan sekitar
+-- 1.200 karakter. Dipakai /api/tanya dan pembuat soal agar AI dapat menjawab
+-- dan menyusun soal dari isi buku, bukan hanya dari blok `konten`.
+--
+-- AI tidak pernah menerima berkas PDF-nya: yang dikirim hanya potongan teks
+-- yang dipilih sesuai pertanyaan (lihat lib/materi/relevansi.js). Ekstraksi
+-- dilakukan di luar aplikasi oleh scripts/ekstrak-teks-pdf.py, lalu dipasang
+-- dengan scripts/pasang-teks.mjs.
+--
+-- `halaman` menyimpan nomor halaman asal agar jawaban dan pembahasan dapat
+-- menyebut sumbernya. Menghapus materi ikut menghapus seluruh potongannya.
+
+create table if not exists public.materi_teks (
+  id bigint generated always as identity primary key,
+  materi_id uuid not null references public.materi (id) on delete cascade,
+  urutan integer not null,
+  halaman integer,
+  judul text not null default '',
+  isi text not null check (length(btrim(isi)) > 0),
+  dibuat_pada timestamptz not null default now()
+);
+
+create unique index if not exists materi_teks_urut_uniq
+  on public.materi_teks (materi_id, urutan);
+
+create index if not exists materi_teks_materi_idx
+  on public.materi_teks (materi_id, halaman);
+
+alter table public.materi_teks enable row level security;
+
+-- Satu tiket kuis hanya boleh dikumpulkan sekali.
+alter table public.kuis_hasil add column if not exists token_id uuid;
+create unique index if not exists kuis_hasil_token_uniq
+  on public.kuis_hasil (token_id);

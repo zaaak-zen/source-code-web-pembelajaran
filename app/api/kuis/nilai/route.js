@@ -135,7 +135,7 @@ export async function POST(request) {
   const { token, nama: namaMentah, jawaban } = isiPermintaan ?? {};
   const data = bacaTokenKuis(token);
 
-  if (!data || !Array.isArray(data.soal) || data.soal.length === 0) {
+  if (!data || !data.id || !Array.isArray(data.soal) || data.soal.length === 0) {
     return respons(
       { error: "Sesi kuis tidak valid atau sudah kedaluwarsa. Buat soal baru." },
       400
@@ -178,7 +178,16 @@ export async function POST(request) {
       materi: data.materi,
       skor,
       total,
+      token_id: data.id, // unik: satu soal hanya bisa dikumpulkan sekali
     });
+
+    // 23505 = nomor tiket sudah ada. Berhenti tanpa mengirim kunci jawaban.
+    if (error?.code === "23505") {
+      return respons(
+        { error: "Kuis ini sudah pernah dikumpulkan. Buat soal baru." },
+        409
+      );
+    }
 
     if (error) {
       console.error("Kuis: gagal menyimpan hasil.", error.message);
