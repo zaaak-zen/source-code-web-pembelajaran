@@ -53,7 +53,7 @@ export default function PilihSiswa({
   onPilih,
   label = "Pilih nama",
   namaField = "siswaId",
-  pesanKosong = "Belum ada nama terdaftar. Ketik nama baru di kolom bawah.",
+  pesanKosong = "Belum ada nama terdaftar. Minta guru menambahkannya.",
   autoFokus = false,
   batasTampil = BATAS_TAMPIL,
 }) {
@@ -267,7 +267,7 @@ export default function PilihSiswa({
                   </li>
                 ) : hasil.length === 0 ? (
                   <li className={styles.kosong}>
-                    Nama tidak ditemukan. Gunakan kolom nama baru di bawah.
+                    Nama tidak ditemukan. Minta guru menambahkannya.
                   </li>
                 ) : (
                   /* role="option" ditaruh pada <li> dan <button> di dalamnya

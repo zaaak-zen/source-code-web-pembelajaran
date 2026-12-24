@@ -1,0 +1,1 @@
+Ganti suara: timpa benar.wav, salah.wav, habis.wav, acak.wav, atau ubah `suara` di config/meme.js.

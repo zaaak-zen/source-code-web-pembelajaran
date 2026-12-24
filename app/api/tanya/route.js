@@ -25,6 +25,7 @@
  */
 
 import { ambilMateri } from "@/lib/materi/kelas";
+import { punyaAksesKelas } from "@/lib/kelas/akses";
 
 const BATAS_PER_IP = 40; // per jam
 const JENDELA_BATAS = 60 * 60 * 1000;
@@ -328,6 +329,14 @@ export async function POST(request) {
 
   if (typeof kelas !== "string" || typeof materi !== "string") {
     return respons({ error: "Kelas dan materi wajib diisi." }, 400);
+  }
+
+  // Sama seperti /api/kuis: kelas harus sudah dibuka dengan token.
+  if (!(await punyaAksesKelas(kelas))) {
+    return respons(
+      { error: "Kelas ini belum terbuka. Masukkan token kelas di /smk." },
+      403
+    );
   }
 
   const dataMateri = await ambilMateri(kelas, materi);

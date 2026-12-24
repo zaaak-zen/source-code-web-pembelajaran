@@ -8,6 +8,7 @@ import {
   tanggalJakarta,
   catatKehadiranSiswa,
 } from "@/lib/kelas/absensi";
+import { punyaKarcisQr } from "@/lib/kelas/qr";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siswaTerikat } from "@/lib/guru/perangkat";
 import FormulirAbsen from "@/components/Absen/FormulirAbsen";
@@ -28,8 +29,8 @@ import {
  * Akses: tetap memerlukan token kelas (cookie `akses_kelas`). Tanpa token,
  * siswa dialihkan ke /smk.
  *
- * Identitas: siswa memilih namanya dari daftar `siswa` kelas itu, atau
- * mengetik nama baru yang langsung ditambahkan ke tabel `siswa`. Status yang
+ * Identitas: siswa memindai QR di kelas, lalu memilih namanya dari daftar
+ * `siswa` yang diisi guru. Status yang
  * disimpan adalah `hadir`. Status yang sudah diubah guru tidak ditimpa.
  *
  * Salah pilih nama bisa diperbaiki sendiri lewat tombol "Bukan saya, pilih
@@ -50,7 +51,7 @@ export const metadata = {
 };
 
 const PESAN_GALAT = {
-  identitas: "Pilih nama atau ketik nama baru terlebih dahulu.",
+  identitas: "Pilih nama terlebih dahulu.",
   nama: "Nama maksimal 80 karakter.",
   simpan: "Kehadiran gagal disimpan. Periksa koneksi lalu coba lagi.",
   konfigurasi: "Supabase belum dikonfigurasi di server.",
@@ -67,8 +68,7 @@ const PESAN_GALAT = {
     "Namamu sudah tercatat dari perangkat lain. Satu siswa hanya bisa absen dari satu HP. Hubungi guru bila HP-nya berganti.",
   "perangkat-identitas":
     "Data perangkat tidak lengkap. Muat ulang halaman lalu coba lagi.",
-  ganda:
-    "Ada lebih dari satu siswa dengan nama itu di kelas ini. Pilih namamu dari daftar di atas, jangan mengetik nama baru.",
+  qr: "QR belum dipindai atau sudah kedaluwarsa. Pindai QR yang ada di layar kelas.",
 };
 
 function jalurLanjut(nilai, slug) {
@@ -290,13 +290,19 @@ export default async function AbsenKelasPage({ params, searchParams }) {
                 </p>
               ) : null}
 
-              <FormulirAbsen
-                kelas={kelas.slug}
-                lanjut={lanjut}
-                daftarSiswa={daftarSiswa}
-                namaKelas={kelas.nama}
-                aksi={catatKehadiranSiswa}
-              />
+              {punyaKarcisQr(kelas.slug) ? (
+                <FormulirAbsen
+                  kelas={kelas.slug}
+                  lanjut={lanjut}
+                  daftarSiswa={daftarSiswa}
+                  namaKelas={kelas.nama}
+                  aksi={catatKehadiranSiswa}
+                />
+              ) : (
+                <p className="authHint">
+                  Pindai QR absensi di layar kelas dengan kamera HP-mu.
+                </p>
+              )}
             </div>
           )}
 

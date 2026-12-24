@@ -19,7 +19,7 @@
  *   (satu baris per nama berisi skor terbaik).
  */
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   IconArrowLeft,
   IconArrowRight,
@@ -32,6 +32,10 @@ import {
 } from "@/components/Icons/Icons";
 import PilihSiswa from "@/components/Absen/PilihSiswa";
 import styles from "./Kuis.module.css";
+import Selesai from "./Selesai";
+import MemeLayar, { memeAcak, memeAkhir } from "./Meme";
+import { DETIK_PER_SOAL, hitungPoin } from "@/lib/kuis/poin";
+import { bukaSuara, putarSuara } from "@/lib/kuis/suara";
 
 export default function Kuis({ kelas, materi, judul, jumlahSoal, daftarSiswa = [] }) {
   const [nama, setNama] = useState("");
@@ -62,6 +66,51 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, daftarSiswa = [
   const [dinilai, setDinilai] = useState(false);
   // Soal yang sedang tampil dalam mode satu-soal-per-layar.
   const [nomor, setNomor] = useState(0);
+  // Hasil periksa per soal, dan meme yang sedang tampil.
+  const [cek, setCek] = useState({});
+  const [memeAktif, setMemeAktif] = useState(null);
+  useEffect(() => {
+    if (memeAktif) putarSuara(memeAktif.suara);
+  }, [memeAktif]);
+
+  // Selama mengerjakan, meme acak muncul tiap 10-20 detik.
+  useEffect(() => {
+    if (!soal || dinilai) return;
+    let jeda;
+    const jadwalkan = () => {
+      jeda = setTimeout(() => {
+        setMemeAktif((ada) => ada ?? memeAcak("pilih"));
+        jadwalkan();
+      }, 10000 + Math.random() * 10000);
+    };
+    jadwalkan();
+    return () => clearTimeout(jeda);
+  }, [soal, dinilai]);
+
+  // Sisa detik tiap soal, dan sisa detik saat soal itu dijawab.
+  const [sisa, setSisa] = useState({});
+  const [sisaSaatJawab, setSisaSaatJawab] = useState({});
+  const sisaSekarang = sisa[nomor] ?? DETIK_PER_SOAL;
+
+  useEffect(() => {
+    if (!soal || dinilai || status !== "ready") return;
+    // Sudah dijawab: waktu berhenti.
+    if (jawaban[nomor] !== undefined) return;
+
+    // Waktu habis: pindah sendiri ke soal berikutnya.
+    if (sisaSekarang <= 0) {
+      setMemeAktif((ada) => ada ?? memeAcak("habis"));
+      if (nomor >= soal.length - 1) return;
+      const pindah = setTimeout(() => setNomor(nomor + 1), 1500);
+      return () => clearTimeout(pindah);
+    }
+
+    const detak = setTimeout(
+      () => setSisa((lama) => ({ ...lama, [nomor]: sisaSekarang - 1 })),
+      1000
+    );
+    return () => clearTimeout(detak);
+  }, [soal, dinilai, status, nomor, sisaSekarang, jawaban]);
 
   function aturUlang() {
     setJawaban({});
@@ -72,10 +121,15 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, daftarSiswa = [
     setDinilai(false);
     setPesan("");
     setNomor(0);
+    setSisa({});
+    setSisaSaatJawab({});
+    setCek({});
+    setMemeAktif(null);
   }
 
   async function muatSoal() {
     if (!nama.trim()) return;
+    bukaSuara(); // dibuka saat tombol mulai ditekan
 
     setStatus("loading");
     setPesan("");
@@ -110,12 +164,33 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, daftarSiswa = [
     }
   }
 
-  function pilih(indexSoal, indexPilihan) {
-    if (dinilai) return;
-    setJawaban((sebelumnya) => ({
-      ...sebelumnya,
-      [indexSoal]: indexPilihan,
-    }));
+  async function pilih(indexSoal, indexPilihan) {
+    const waktu = sisa[indexSoal] ?? DETIK_PER_SOAL;
+    // Jawaban pertama langsung terkunci.
+    if (dinilai || waktu <= 0 || jawaban[indexSoal] !== undefined) return;
+
+    bukaSuara();
+    setPesan("");
+    setJawaban((lama) => ({ ...lama, [indexSoal]: indexPilihan }));
+    setSisaSaatJawab((lama) => ({ ...lama, [indexSoal]: waktu }));
+
+    try {
+      const respons = await fetch("/api/kuis/cek", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, nomor: indexSoal, pilihan: indexPilihan }),
+      });
+      const data = await respons.json().catch(() => ({}));
+      if (!respons.ok) throw new Error(data.error);
+
+      setJawaban((lama) => ({ ...lama, [indexSoal]: data.pilihan }));
+      setCek((lama) => ({ ...lama, [indexSoal]: data }));
+      setMemeAktif(memeAcak(data.benar ? "benar" : "salah"));
+    } catch (error) {
+      // Buka kuncinya lagi supaya bisa dicoba ulang.
+      setJawaban((lama) => ({ ...lama, [indexSoal]: undefined }));
+      setPesan(error.message || "Jawaban gagal diperiksa. Coba lagi.");
+    }
   }
 
   async function periksa(event) {
@@ -147,6 +222,8 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, daftarSiswa = [
       setTersimpan(Boolean(data.tersimpan));
       setPapanSkor(data.papanSkor ?? null);
       setDinilai(true);
+      setMemeAktif(null);
+      putarSuara(memeAkhir(data.skor)?.suara);
       setStatus("ready");
     } catch (error) {
       setStatus("ready");
@@ -155,7 +232,9 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, daftarSiswa = [
   }
 
   const semuaDijawab = soal
-    ? soal.every((_, index) => jawaban[index] !== undefined)
+    ? soal.every(
+        (_, index) => jawaban[index] !== undefined || sisa[index] === 0
+      )
     : false;
 
   const jumlahDijawab = soal
@@ -306,6 +385,8 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, daftarSiswa = [
 
       {(status === "ready" || status === "menilai") && soal ? (
         <form onSubmit={periksa}>
+          <MemeLayar isi={memeAktif} />
+          {dinilai ? <Selesai /> : null}
           {/*
            * Satu soal per layar, seperti kuis game. Saat sudah dinilai, semua
            * soal bisa ditelusuri kembali dengan tombol Sebelumnya/Lanjut untuk
@@ -360,9 +441,9 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, daftarSiswa = [
             if (indexSoal !== nomor) return null;
 
             const jawabanDipilih = jawaban[indexSoal];
-            const kunci = hasil ? hasil[indexSoal] : null;
-            const benar = dinilai && kunci?.benar;
-            const salah = dinilai && kunci && !kunci.benar;
+            const kunci = hasil ? hasil[indexSoal] : (cek[indexSoal] ?? null);
+            const benar = kunci?.benar;
+            const salah = kunci && !kunci.benar;
 
             return (
               <div
@@ -384,7 +465,24 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, daftarSiswa = [
                   </span>
                 </div>
 
-                <fieldset className={styles.fieldset} disabled={dinilai}>
+                {!dinilai ? (
+                  <div style={{ marginBottom: "0.75rem" }}>
+                    <progress
+                      value={sisaSekarang}
+                      max={DETIK_PER_SOAL}
+                      aria-label="Sisa waktu"
+                      style={{ width: "100%" }}
+                    />
+                    <p>⏱️ {sisaSekarang} detik</p>
+                  </div>
+                ) : null}
+
+                <fieldset
+                  className={styles.fieldset}
+                  disabled={
+                    dinilai || sisaSekarang <= 0 || jawabanDipilih !== undefined
+                  }
+                >
                   <legend className={styles.legend}>
                     <span>{item.pertanyaan}</span>
                   </legend>
@@ -393,9 +491,9 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, daftarSiswa = [
                     {item.pilihan.map((pilihan, indexPilihan) => {
                       const dipilih = jawabanDipilih === indexPilihan;
                       const kunciTampil =
-                        dinilai && kunci?.jawaban === indexPilihan;
+                        kunci?.jawaban === indexPilihan;
                       const salahPilih =
-                        dinilai &&
+                        Boolean(kunci) &&
                         dipilih &&
                         kunci?.jawaban !== indexPilihan;
 
@@ -406,7 +504,7 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, daftarSiswa = [
                             styles.opsi,
                             kunciTampil ? styles.opsiBenar : "",
                             salahPilih ? styles.opsiSalah : "",
-                            dipilih && !dinilai ? styles.opsiDipilih : "",
+                            dipilih && !kunci ? styles.opsiDipilih : "",
                           ]
                             .join(" ")
                             .trim()}
@@ -438,7 +536,9 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, daftarSiswa = [
                   </div>
                 </fieldset>
 
-                {dinilai && kunci ? (
+                {!dinilai && sisaSekarang <= 0 ? <p>⌛ Waktu habis.</p> : null}
+
+                {kunci ? (
                   <div
                     className={[
                       styles.feedback,
@@ -502,7 +602,7 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, daftarSiswa = [
                       onClick={() =>
                         setNomor((n) => Math.min(n + 1, soal.length - 1))
                       }
-                      disabled={jawaban[nomor] === undefined}
+                      disabled={jawaban[nomor] === undefined && sisaSekarang > 0}
                     >
                       Lanjut
                       <IconArrowRight size={16} />
@@ -511,7 +611,12 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, daftarSiswa = [
                     <button
                       type="submit"
                       className="btn btnPrimary"
-                      disabled={!semuaDijawab || status === "menilai"}
+                      disabled={
+                        !semuaDijawab ||
+                        status === "menilai" ||
+                        // Tunggu semua jawaban selesai diperiksa.
+                        soal.some((_, i) => jawaban[i] !== undefined && !cek[i])
+                      }
                     >
                       {status === "menilai" ? "Menilai..." : "Periksa jawaban"}
                     </button>
@@ -584,6 +689,29 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, daftarSiswa = [
                 </div>
 
                 <div className={styles.skorInfo}>
+                  {skor && memeAkhir(skor.benar) ? (
+                    <div style={{ textAlign: "center", animation: "muncul 0.8s ease-out" }}>
+                      {memeAkhir(skor.benar).gambar ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={memeAkhir(skor.benar).gambar}
+                          alt=""
+                          style={{ maxHeight: 200, margin: "0 auto" }}
+                        />
+                      ) : (
+                        <div style={{ fontSize: "3rem" }} aria-hidden="true">
+                          {memeAkhir(skor.benar).emoji}
+                        </div>
+                      )}
+                      <p style={{ fontWeight: 700 }}>{memeAkhir(skor.benar).teks}</p>
+                    </div>
+                  ) : null}
+                  {hasil ? (
+                    <p style={{ fontWeight: 700 }}>
+                      ⭐ {hitungPoin(hasil, sisaSaatJawab).poin} poin · 🔥 Combo
+                      terbaik x{hitungPoin(hasil, sisaSaatJawab).comboTerbaik}
+                    </p>
+                  ) : null}
                   <p className={styles.skorLabel}>
                     {persenSkor === 100
                       ? "Sempurna"

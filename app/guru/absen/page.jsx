@@ -517,6 +517,14 @@ export default async function AbsenPage({ searchParams }) {
         </div>
       </section>
 
+      <section className="content-section" aria-label="QR absensi">
+        <div className="container">
+          <a className="btn btnPrimary" href="/guru/absen/qr">
+            Tampilkan QR absensi
+          </a>
+        </div>
+      </section>
+
       <section className="content-section" aria-label="Tambah siswa">
         <div className="container">
           <div className="dashSectionHead">
