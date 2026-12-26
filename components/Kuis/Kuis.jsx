@@ -69,8 +69,12 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, daftarSiswa = [
   // Hasil periksa per soal, dan meme yang sedang tampil.
   const [cek, setCek] = useState({});
   const [memeAktif, setMemeAktif] = useState(null);
+  // Tiap meme baru: putar suaranya, lalu hilangkan setelah 1,8 detik.
   useEffect(() => {
-    if (memeAktif) putarSuara(memeAktif.suara);
+    if (!memeAktif) return;
+    putarSuara(memeAktif.suara);
+    const hilang = setTimeout(() => setMemeAktif(null), 1800);
+    return () => clearTimeout(hilang);
   }, [memeAktif]);
 
   // Selama mengerjakan, meme acak muncul tiap 10-20 detik.
