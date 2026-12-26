@@ -19,7 +19,7 @@
  *   (satu baris per nama berisi skor terbaik).
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   IconArrowLeft,
   IconArrowRight,
@@ -30,30 +30,14 @@ import {
   IconX,
   IconXCircle,
 } from "@/components/Icons/Icons";
-import PilihSiswa from "@/components/Absen/PilihSiswa";
 import styles from "./Kuis.module.css";
 import Selesai from "./Selesai";
 import MemeLayar, { memeAcak, memeAkhir } from "./Meme";
 import { DETIK_PER_SOAL, hitungPoin } from "@/lib/kuis/poin";
 import { bukaSuara, putarSuara } from "@/lib/kuis/suara";
 
-export default function Kuis({ kelas, materi, judul, jumlahSoal, daftarSiswa = [] }) {
-  const [nama, setNama] = useState("");
-  // Dipakai bila nama siswa belum ada di daftar kelas: kolom ketik ditampilkan
-  // sebagai ganti pilihan, agar tidak ada siswa yang terhalang mengerjakan.
-  const [namaBaru, setNamaBaru] = useState(false);
-  // Penanda nama terpilih pada PilihSiswa. Papan skor dan riwayat nilai
-  // menyimpan nama, bukan id, jadi nilai pilihan tetap diturunkan dari nama —
-  // menyamakan huruf besar/kecilnya agar "budi" dan "Budi" dianggap satu orang.
-  const namaTerpilih = useMemo(() => {
-    const kunci = nama.trim().toLowerCase();
-    if (!kunci) return null;
-    return (
-      daftarSiswa.find(
-        (siswa) => String(siswa?.nama ?? "").trim().toLowerCase() === kunci
-      ) ?? null
-    );
-  }, [daftarSiswa, nama]);
+export default function Kuis({ kelas, materi, judul, jumlahSoal, namaSiswa }) {
+  const nama = namaSiswa; // dari absen
   const [token, setToken] = useState(null);
   const [soal, setSoal] = useState(null);
   const [jawaban, setJawaban] = useState({});
@@ -287,81 +271,23 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, daftarSiswa = [
           <div className={styles.startTextWrap}>
             <p className={styles.startTitle}>{jumlahSoal} soal pilihan ganda</p>
             <p className={styles.startText}>
-              Pilih namamu, jawab semua soal, lalu lihat skor, pembahasan, dan
+              Jawab semua soal, lalu lihat skor, pembahasan, dan
               papan skor materi ini. Tidak perlu akun.
             </p>
           </div>
 
           <div className={styles.startForm}>
-            {namaBaru || daftarSiswa.length === 0 ? (
-              <>
-                <label className={styles.namaLabel} htmlFor="kuis-nama">
-                  Nama kamu
-                </label>
-                <input
-                  className={styles.namaInput}
-                  id="kuis-nama"
-                  type="text"
-                  value={nama}
-                  onChange={(event) => setNama(event.target.value)}
-                  maxLength={60}
-                  autoComplete="name"
-                  placeholder="Contoh: Budi Santoso"
-                  aria-describedby="kuis-nama-hint"
-                />
-              </>
-            ) : (
-              /*
-               * Pencarian nama, sama seperti di halaman absen. Satu kelas bisa
-               * berisi puluhan nama, dan menggulir <select> di ponsel jauh
-               * lebih lambat daripada mengetik dua-tiga huruf.
-               *
-               * PilihSiswa menyimpan nilai pilihan lewat prop `nilai` dan
-               * melaporkan perubahan lewat onPilih; keduanya memakai id siswa.
-               * Kuis hanya memerlukan namanya (dipakai /api/kuis/nilai dan
-               * papan skor), jadi `nilai` diisi dari nama yang cocok
-               * (namaTerpilih) dan nama itu yang disimpan ke state `nama`.
-               * `namaField` tidak dipakai di sini karena Kuis tidak mengirim
-               * formulir ke server action.
-               */
-              <PilihSiswa
-                daftarSiswa={daftarSiswa}
-                nilai={namaTerpilih?.id ?? ""}
-                onPilih={(id, namaDipilih) => setNama(id ? namaDipilih : "")}
-                label="Nama kamu"
-                pesanKosong="Belum ada nama terdaftar di kelas ini. Ketik nama baru lewat tombol di bawah."
-              />
-            )}
+            <p className={styles.namaLabel}>
+              Mengerjakan sebagai <strong>{nama}</strong>
+            </p>
 
-            <button
-              type="button"
-              className="btn btnPrimary"
-              onClick={muatSoal}
-              disabled={!nama.trim()}
-            >
+            <button type="button" className="btn btnPrimary" onClick={muatSoal}>
               Mulai kuis
               <IconArrowRight size={17} />
             </button>
 
-            {daftarSiswa.length > 0 ? (
-              <button
-                type="button"
-                className="btn btnGhost btnSm"
-                onClick={() => {
-                  setNamaBaru((nilai) => !nilai);
-                  setNama("");
-                }}
-              >
-                {namaBaru
-                  ? "Pilih dari daftar nama"
-                  : "Nama saya belum ada di daftar"}
-              </button>
-            ) : null}
-
-            <p className={styles.namaHint} id="kuis-nama-hint">
-              {namaBaru || daftarSiswa.length === 0
-                ? "Nama ini tampil di papan skor materi dan di riwayat nilaimu, jadi tulis yang benar."
-                : "Ketik sebagian namamu lalu pilih dari daftar. Nama ini tampil di papan skor dan riwayat nilaimu."}
+            <p className={styles.namaHint}>
+              Bukan kamu? Buka halaman absen, lalu tekan &ldquo;Bukan saya&rdquo;.
             </p>
           </div>
         </div>

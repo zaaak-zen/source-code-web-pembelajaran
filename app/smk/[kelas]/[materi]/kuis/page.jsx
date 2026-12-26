@@ -15,9 +15,8 @@ import { notFound, redirect } from "next/navigation";
 import { getJenjangBySlug, getKelasBySlug } from "@/config/education";
 import { ambilMateri } from "@/lib/materi/kelas";
 import { punyaAksesKelas } from "@/lib/kelas/akses";
-import { sudahAbsenHariIni } from "@/lib/kelas/absensi";
+import { namaSiswaAbsen, sudahAbsenHariIni } from "@/lib/kelas/absensi";
 import { ambilBank } from "@/lib/kuis/bank";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
 import Kuis from "@/components/Kuis/Kuis";
 import {
   IconArrowLeft,
@@ -65,17 +64,8 @@ export default async function KuisMateriPage({ params }) {
   const bank = await ambilBank(kelas.slug, materi.slug);
   const jumlahSoal = bank?.length ?? jumlahSoalConfig;
 
-  // Daftar siswa kelas ini dipakai agar nama yang dipilih saat kuis sama
-  // persis dengan nama di absensi. Tanpa ini, siswa mengetik nama bebas dan
-  // riwayat nilainya tidak bisa dicocokkan kembali (lihat /smk/<kelas>/riwayat).
-  const supabase = createSupabaseServerClient();
-  const { data: daftarSiswa } = supabase
-    ? await supabase
-        .from("siswa")
-        .select("id, nama")
-        .eq("kelas", kelas.slug)
-        .order("nama", { ascending: true })
-    : { data: [] };
+  const namaSiswa = await namaSiswaAbsen(kelas.slug);
+  if (!namaSiswa) redirect(`/smk/${kelas.slug}/absen`);
 
   const materiHref = `/${jenjang.slug}/${kelas.slug}/${materi.slug}`;
 
@@ -135,7 +125,7 @@ export default async function KuisMateriPage({ params }) {
               materi={materi.slug}
               judul={materi.judul}
               jumlahSoal={jumlahSoal}
-              daftarSiswa={daftarSiswa ?? []}
+              namaSiswa={namaSiswa}
             />
           ) : (
             <p className="emptyState">

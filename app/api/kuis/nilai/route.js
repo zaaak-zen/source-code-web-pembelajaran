@@ -1,4 +1,5 @@
 import { bacaTokenKuis } from "@/lib/kuis/token";
+import { namaSiswaAbsen } from "@/lib/kelas/absensi";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /*
@@ -132,7 +133,7 @@ export async function POST(request) {
     return respons({ error: "Permintaan tidak valid." }, 400);
   }
 
-  const { token, nama: namaMentah, jawaban } = isiPermintaan ?? {};
+  const { token, jawaban } = isiPermintaan ?? {};
   const data = bacaTokenKuis(token);
 
   if (!data || !data.id || !Array.isArray(data.soal) || data.soal.length === 0) {
@@ -142,11 +143,12 @@ export async function POST(request) {
     );
   }
 
-  const nama = bersihkanNama(namaMentah);
+  // Nama diambil dari absen, bukan dari kiriman browser.
+  const nama = bersihkanNama(await namaSiswaAbsen(data.kelas));
 
   if (!nama) {
     return respons(
-      { error: `Nama wajib diisi, 1-${BATAS_NAMA} karakter.` },
+      { error: "Absen dulu sebelum mengumpulkan kuis." },
       400
     );
   }
