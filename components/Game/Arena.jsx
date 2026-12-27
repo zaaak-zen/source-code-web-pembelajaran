@@ -133,9 +133,10 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode }) {
   useEffect(() => {
     if (!aksi) return;
     // Di Bos Kuis, kena === 0 berarti bos yang menyerang kelas.
-    if (r?.mode === "bos" && aksi.kena === 0) return void bunyi("bosSerang");
+    if (r?.mode === "bos" && aksi.kena === 0) return void bunyi("bosSerang", BOS.nada);
     bunyi(r?.nomor % 2 ? "serang2" : "serang");
-    bunyi(r?.mode === "bos" && aksi.kena === 1 ? "kenaBos" : "kena");
+    if (r?.mode === "bos" && aksi.kena === 1) bunyi("kenaBos", BOS.nada);
+    else bunyi("kena");
     if (r?.mode === "bos" && rantai.current >= 3 && aksi.kena === 1) bunyi("serentak");
   }, [aksi?.k]);
 
@@ -147,7 +148,8 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode }) {
       const t = setTimeout(() => bunyi(r.mode === "bos" && !bosMati ? "kalah" : "menang"), 1200);
       return () => clearTimeout(t);
     }
-    bunyi(r.nomor >= 0 ? "ronde" : r.mode === "bos" ? "bos" : "ronde");
+    if (r.nomor < 0 && r.mode === "bos") bunyi("bos", BOS.nada);
+    else bunyi("ronde");
   }, [r?.id, r?.nomor, Boolean(tamat)]);
 
   // Detak 5 detik terakhir.

@@ -25,9 +25,9 @@ export const TIM_BOS = [
 // Bos berganti tiap game baru, di bab mana pun.
 // "besar" mengatur ukuran, "efek" mengatur serangan (golok atau sihir).
 export const DAFTAR_BOS = [
-  { nama: "RAJA IBLIS", sprite: "demon", warna: "none", efek: "golok" },
-  { nama: "MINOTAUR", sprite: "minotaur", warna: "none", efek: "golok", besar: 1.35 },
-  { nama: "PENJAGA ES", sprite: "frost", warna: "none", efek: "sihir", warnaEfek: "hue-rotate(-70deg)", besar: 1 },
-  { nama: "PENYIHIR API", sprite: "penyihir-api", warna: "none", efek: "sihir", besar: 1.6 },
-  { nama: "PENYIHIR GELAP", sprite: "penyihir-gelap", warna: "none", efek: "sihir", besar: 1 },
+  { nama: "RAJA IBLIS", nada: 1, sprite: "demon", warna: "none", efek: "golok" },
+  { nama: "MINOTAUR", nada: 0.75, sprite: "minotaur", warna: "none", efek: "golok", besar: 1.35 },
+  { nama: "PENJAGA ES", nada: 0.55, sprite: "frost", warna: "none", efek: "sihir", warnaEfek: "hue-rotate(-70deg)", besar: 1 },
+  { nama: "PENYIHIR API", nada: 1.3, sprite: "penyihir-api", warna: "none", efek: "sihir", besar: 1.6 },
+  { nama: "PENYIHIR GELAP", nada: 1.6, sprite: "penyihir-gelap", warna: "none", efek: "sihir", besar: 1 },
 ];
