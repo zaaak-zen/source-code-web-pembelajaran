@@ -140,7 +140,7 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode }) {
   useEffect(() => {
     if (!aksi) return;
     // Di Bos Kuis, kena === 0 berarti bos yang menyerang kelas.
-    if (r?.mode === "bos" && aksi.kena === 0) return void bunyi("bosSerang", BOS.nada);
+    if (r?.mode === "bos" && aksi.kena === 0) return void (BOS.suara ? bunyi(BOS.suara) : bunyi("bosSerang", BOS.nada));
     bunyi(r?.nomor % 2 ? "serang2" : "serang");
     if (r?.mode === "bos" && aksi.kena === 1) bunyi("kenaBos", BOS.nada);
     else bunyi("kena");
@@ -155,7 +155,7 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode }) {
       const t = setTimeout(() => bunyi(r.mode === "bos" && !bosMati ? "kalah" : "menang"), 1200);
       return () => clearTimeout(t);
     }
-    if (r.nomor < 0 && r.mode === "bos") bunyi("bos", BOS.nada);
+    if (r.nomor < 0 && r.mode === "bos") BOS.suara ? bunyi(BOS.suara) : bunyi("bos", BOS.nada);
     else bunyi("ronde");
   }, [r?.id, r?.nomor, Boolean(tamat)]);
 
