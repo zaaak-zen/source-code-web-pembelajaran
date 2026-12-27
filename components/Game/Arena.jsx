@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Aktor from "./Sprite";
 import { TIM_BOS, DAFTAR_BOS } from "@/config/petarung";
 import s from "./Game.module.css";
+import TombolSuara from "./TombolSuara";
 import Peringkat from "@/components/Peringkat/Peringkat";
 import { aktifkanSuara, bunyi } from "@/lib/game/suara";
 
@@ -193,6 +194,7 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode, kode, setKode 
     <div className={`${s.arena} ${!guru || r ? s.penuh : ""}`} onPointerDown={aktifkanSuara}>
       {!guru && !sedangMain && <a className={s.keluar} href={`/smk/${kelas}`}>← Keluar</a>}
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" />
+      <TombolSuara />
       {pesan && <p role="alert">{pesan}</p>}
       {tolak && <p role="alert" className={s.tengah}>{tolak}</p>}
       {!d && !pesan && <p>Memuat…</p>}

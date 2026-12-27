@@ -32,6 +32,7 @@ import {
 } from "@/components/Icons/Icons";
 import styles from "./Kuis.module.css";
 import Selesai from "./Selesai";
+import TombolSuara from "@/components/Game/TombolSuara";
 import Peringkat from "@/components/Peringkat/Peringkat";
 import MemeLayar, { memeAcak, memeAkhir } from "./Meme";
 import { DETIK_PER_SOAL, hitungPoin } from "@/lib/kuis/poin";
@@ -280,6 +281,7 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, namaSiswa }) {
   return (
     <section className={styles.kuis} aria-labelledby="kuis-title">
       <header className={styles.header}>
+        <TombolSuara />
         <div className={styles.eyebrowRow}>
           <span className={styles.eyebrow}>
             <IconTarget size={14} />
