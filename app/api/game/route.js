@@ -1,0 +1,146 @@
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { punyaAkses } from "@/lib/guru/akses";
+import { punyaAksesKelas } from "@/lib/kelas/akses";
+import { namaSiswaAbsen } from "@/lib/kelas/absensi";
+import { ambilBank } from "@/lib/kuis/bank";
+import { acakSoal } from "@/lib/kuis/soal";
+
+export const dynamic = "force-dynamic";
+const DETIK = 20;
+// Tim ditentukan dari nama, jadi tidak berpindah selama permainan.
+const tim = (nama) => [...nama].reduce((a, c) => a + c.charCodeAt(0), 0) % 2;
+const json = (data, status = 200) => Response.json(data, { status });
+const gagal = (error, status = 400) => json({ error }, status);
+
+async function siapa(kelas, guru) {
+  if (guru) return (await punyaAkses()) ? { guru: true } : null;
+  if (!(await punyaAksesKelas(kelas))) return null;
+  const nama = await namaSiswaAbsen(kelas);
+  return nama ? { nama } : null;
+}
+
+const sisaWaktu = (r) =>
+  Math.max(0, DETIK - (Date.now() - Date.parse(r.mulai_pada)) / 1000);
+
+async function ambilRuang(db, kelas) {
+  const { data, error } = await db.from("game_ruang").select("*").eq("kelas", kelas).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function GET(request) {
+  const q = new URL(request.url).searchParams;
+  const kelas = q.get("kelas");
+  const aku = await siapa(kelas, q.get("guru") === "1");
+  if (!aku) return gagal("Kamu belum masuk atau belum absen.", 403);
+  const db = createSupabaseServerClient();
+  try {
+    const r = await ambilRuang(db, kelas);
+    if (!r) return json({ ruang: null });
+    const { data: baris, error } = await db.from("game_jawab").select("nama,nomor,benar,poin").eq("ruang_id", r.id);
+    if (error) throw error;
+
+    const selesai = r.nomor >= r.soal.length;
+    const berjalan = r.nomor >= 0 && !selesai;
+    const sisa = berjalan ? sisaWaktu(r) : 0;
+    // Hanya soal yang waktunya sudah habis yang dihitung, supaya kunci tidak bocor.
+    // Rebutan: di duel, jawaban benar tercepat (poin terbesar) memenangkan soal.
+    const duel = r.mode === "duel";
+    const juara = {};
+    for (const b of baris) if (b.benar && (!juara[b.nomor] || b.poin > juara[b.nomor].poin)) juara[b.nomor] = b;
+    const direbut = duel && Boolean(juara[r.nomor]);
+    const ditutup = (n) => n >= 0 && (selesai || n < r.nomor || (n === r.nomor && (!sisa || direbut)));
+
+    const skor = {};
+    let benar = 0;
+    let salah = 0;
+    for (const b of baris) {
+      skor[b.nama] ??= 0;
+      if (!ditutup(b.nomor)) continue;
+      if (!duel || juara[b.nomor] === b) skor[b.nama] += b.poin;
+      if (b.benar) benar++;
+      else salah++;
+    }
+    const pemain = Object.keys(skor).length;
+    const total = pemain * r.soal.length;
+    const hpBos = Math.max(1, Math.ceil(total * 0.6));
+    const hpKelas = Math.max(1, Math.ceil(total * 0.4));
+    const soal = berjalan ? r.soal[r.nomor] : null;
+    const anggota = [0, 0];
+    for (const nama of Object.keys(skor)) anggota[tim(nama)]++;
+    const pukulan = 100 / Math.max(1, r.soal.length * 0.7);
+    const rugi = [0, 0];
+    for (const b of Object.values(juara)) rugi[1 - tim(b.nama)] += pukulan;
+    // Salah jawab: tim lawan langsung menyerang balik.
+    for (const b of baris) if (b.nomor >= 0 && !b.benar) rugi[tim(b.nama)] += pukulan / 2 / Math.max(1, anggota[tim(b.nama)]);
+    const hpTim = rugi.map((x) => Math.max(0, Math.round(100 - x)));
+    let combo = [0, 0];
+    for (const n of Object.keys(juara).sort((x, y) => x - y)) {
+      const t = tim(juara[n].nama);
+      combo = t ? [0, combo[1] + 1] : [combo[0] + 1, 0];
+    }
+
+    return json({
+      ruang: { id: r.id, mode: r.mode, nomor: r.nomor, jumlah: r.soal.length, selesai },
+      sisa: direbut ? 0 : Math.ceil(sisa),
+      soal: soal && { pertanyaan: soal.pertanyaan, pilihan: soal.pilihan, jawaban: sisa && !direbut ? null : soal.jawaban },
+      pemain,
+      duel: { hp: hpTim, anggota, combo, penyerang: juara[r.nomor]?.nama ?? null },
+      peringkat: Object.entries(skor).sort((a, b) => b[1] - a[1]).slice(0, 5),
+      bos: { hp: Math.max(0, hpBos - benar), maks: hpBos, kelas: Math.max(0, hpKelas - salah), maksKelas: hpKelas },
+      aku: aku.nama && {
+        tim: tim(aku.nama),
+        gabung: aku.nama in skor,
+        skor: skor[aku.nama] ?? 0,
+        sudah: baris.some((b) => b.nama === aku.nama && b.nomor === r.nomor),
+      },
+    });
+  } catch (e) {
+    console.error("Game:", e.message);
+    return gagal("Game belum bisa dimuat.", 500);
+  }
+}
+
+export async function POST(request) {
+  const { aksi, kelas, materi, mode, pilihan } = (await request.json().catch(() => null)) ?? {};
+  const untukGuru = ["buat", "lanjut", "tutup"].includes(aksi);
+  const aku = await siapa(kelas, untukGuru);
+  if (!aku) return gagal("Tidak diizinkan.", 403);
+  const db = createSupabaseServerClient();
+  try {
+    if (aksi === "buat") {
+      const bank = await ambilBank(kelas, materi);
+      if (!bank) return gagal("Materi ini belum punya soal kuis.");
+      await db.from("game_ruang").delete().eq("kelas", kelas);
+      const { error } = await db.from("game_ruang").insert({ kelas, mode: mode === "bos" ? "bos" : "duel", soal: acakSoal(bank) });
+      if (error) throw error;
+      return json({ ok: true });
+    }
+    const r = await ambilRuang(db, kelas);
+    if (!r) return gagal("Belum ada ruang game.");
+    if (aksi === "lanjut") {
+      await db.from("game_ruang").update({ nomor: r.nomor + 1, mulai_pada: new Date().toISOString() }).eq("kelas", kelas).eq("nomor", r.nomor);
+    } else if (aksi === "tutup") {
+      await db.from("game_jawab").delete().eq("ruang_id", r.id);
+      await db.from("game_ruang").delete().eq("kelas", kelas);
+    } else if (aksi === "gabung") {
+      await db.from("game_jawab").upsert({ ruang_id: r.id, nama: aku.nama, nomor: -1 });
+    } else if (aksi === "jawab") {
+      const soal = r.soal[r.nomor];
+      const sisa = soal ? sisaWaktu(r) : 0;
+      if (!sisa) return gagal("Waktu habis.");
+      if (r.mode === "duel") {
+        const { data } = await db.from("game_jawab").select("nama").eq("ruang_id", r.id).eq("nomor", r.nomor).eq("benar", true).limit(1);
+        if (data?.length) return gagal("Keduluan! Soal ini sudah direbut.");
+      }
+      const benar = pilihan === soal.jawaban;
+      // Jawaban kedua ditolak oleh primary key, jadi tidak bisa diganti.
+      await db.from("game_jawab").insert({ ruang_id: r.id, nama: aku.nama, nomor: r.nomor, benar, poin: benar ? 500 + Math.round(sisa * 1000) : 0 });
+      return json({ benar });
+    }
+    return json({ ok: true });
+  } catch (e) {
+    console.error("Game:", e.message);
+    return gagal("Aksi gagal. Coba lagi.", 500);
+  }
+}

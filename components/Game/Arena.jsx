@@ -1,0 +1,234 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import Aktor from "./Sprite";
+import { TIM_BOS, BOS } from "@/config/petarung";
+import s from "./Game.module.css";
+
+const HURUF = ["A", "B", "C", "D"];
+
+function Nyawa({ label, isi, maks, wajah }) {
+  return (
+    <div>
+      {wajah && <span className={s.wajah}>{wajah}</span>}
+      <span>{label}: {isi}/{maks}</span>
+      <div className={s.bar}><i style={{ width: `${(isi / maks) * 100}%` }} /></div>
+    </div>
+  );
+}
+
+export default function Arena({ kelas, guru = false, materi = [] }) {
+  const [d, setD] = useState(null);
+  const [pesan, setPesan] = useState("");
+  const [pilih, setPilih] = useState(materi[0]?.slug ?? "");
+
+  const muat = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/game?kelas=${kelas}${guru ? "&guru=1" : ""}`, { cache: "no-store" });
+      const data = await res.json();
+      if (!res.ok) return setPesan(data.error);
+      setD(data);
+      setPesan("");
+    } catch {
+      setPesan("Koneksi terputus, mencoba lagi…");
+    }
+  }, [kelas, guru]);
+
+  // Layar diperbarui sendiri setiap 1,5 detik.
+  useEffect(() => {
+    muat();
+    const t = setInterval(muat, 1500);
+    return () => clearInterval(t);
+  }, [muat]);
+
+  const [aksi, setAksi] = useState(null);
+  const [milik, setMilik] = useState(null);
+  const lama = useRef(null);
+  const rantai = useRef(0);
+
+  // Bandingkan nyawa dengan sebelumnya untuk memicu animasi serang.
+  useEffect(() => {
+    if (!d?.ruang) return;
+    const kini = d.ruang.mode === "duel" ? d.duel.hp : [d.bos.kelas, d.bos.hp];
+    const dulu = lama.current;
+    lama.current = { id: d.ruang.id, hp: kini };
+    if (!dulu || dulu.id !== d.ruang.id) return;
+    const i = kini.findIndex((v, n) => v < dulu.hp[n]);
+    if (i >= 0 && d.ruang.mode === "bos") rantai.current = i === 1 ? rantai.current + 1 : 0;
+    if (i >= 0) setAksi({ kena: i, rusak: dulu.hp[i] - kini[i], k: Date.now() });
+  }, [d]);
+  useEffect(() => {
+    if (!aksi) return;
+    const t = setTimeout(() => setAksi(null), 1100);
+    return () => clearTimeout(t);
+  }, [aksi]);
+
+  async function kirim(aksi, lain) {
+    const res = await fetch("/api/game", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ aksi, kelas, ...lain }),
+    });
+    const hasil = await res.json();
+    if (!res.ok) setPesan(hasil.error);
+    else if (aksi === "jawab") setMilik({ kunci: `${d.ruang.id}-${d.ruang.nomor}`, i: lain.pilihan, benar: hasil.benar });
+    muat();
+  }
+
+  const r = d?.ruang;
+  const punyaku = r && milik?.kunci === `${r.id}-${r.nomor}` ? milik : null;
+  const buat = (mode) => kirim("buat", { mode, materi: pilih });
+  const bosMati = d?.bos?.hp === 0;
+  const kalah = d?.bos?.kelas === 0;
+  const [merah, biru] = d?.duel?.hp ?? [100, 100];
+  const ko = merah === 0 || biru === 0;
+  const tamat = r && (r.selesai || (r.mode === "bos" ? bosMati || kalah : ko));
+  const juara = merah === biru ? "SERI!" : merah > biru ? "TIM MERAH MENANG!" : "TIM BIRU MENANG!";
+
+  return (
+    <div className={s.arena}>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" />
+      {pesan && <p role="alert">{pesan}</p>}
+      {!d && !pesan && <p>Memuat…</p>}
+
+      {guru && d && !r && (
+        <div className={s.tengah}>
+          <label>Materi{" "}
+            <select value={pilih} onChange={(e) => setPilih(e.target.value)}>
+              {materi.map((m) => <option key={m.slug} value={m.slug}>{m.judul}</option>)}
+            </select>
+          </label>
+          <button className={s.tombol} onClick={() => buat("duel")}>Buat Kuis Duel</button>
+          <button className={s.tombol} onClick={() => buat("bos")}>Buat Bos Kuis</button>
+        </div>
+      )}
+      {!guru && d && !r && <p className={s.tengah}>Menunggu guru membuka arena…</p>}
+
+      {r && (
+        <>
+          <h2>{r.mode === "duel" ? "Kuis Duel" : "Bos Kuis"}</h2>
+          <p>{d.pemain} pemain{!guru && d.aku?.gabung && ` · skormu ${d.aku.skor}`}</p>
+
+          {(() => {
+            const bos = r.mode === "bos";
+            const sisaBos = d.bos.hp / d.bos.maks;
+            const fase = sisaBos > 0.66 ? 1 : sisaBos > 0.33 ? 2 : 3;
+            // 0 = kiri (merah / kelas), 1 = kanan (biru / bos)
+            const jumlah = Math.min(5, Math.max(3, d.pemain));
+            const habis = (i) => (bos ? (i ? bosMati : kalah) : d.duel.hp[i] === 0);
+            const gerak = (i, serang = true) =>
+              habis(i) ? "kalah" : aksi?.kena === i ? "kena" : aksi && serang ? (r.nomor % 2 ? "serang2" : "serang") : "idle";
+            const maju = (i) => (aksi && aksi.kena !== i ? (i ? s.serangKiri : s.serang) : aksi ? s.kena : "");
+            const bersama = bos && rantai.current >= 3;
+            const giliran = r.nomor % jumlah;
+            return (
+              <div key={r.id} className={`${s.panggung} ${bos ? s.gua : ""} ${aksi ? s.guncang : ""}`}>
+                <div className={s.hud}>
+                  {bos ? (
+                    <Nyawa label="KELAS" isi={d.bos.kelas} maks={d.bos.maksKelas} wajah={<Aktor sprite="ronin" />} />
+                  ) : (
+                    <Nyawa label={`MERAH x${d.duel.anggota[0]}`} isi={d.duel.hp[0]} maks={100} wajah={<Aktor sprite="ronin" />} />
+                  )}
+                  <b key={d.sisa} className={`${s.waktu} ${d.soal && d.sisa <= 5 ? s.genting : ""}`}>{d.soal ? d.sisa : "VS"}</b>
+                  {bos ? (
+                    <Nyawa label="RAJA IBLIS" isi={d.bos.hp} maks={d.bos.maks} wajah={<Aktor sprite={BOS.sprite} warna={BOS.warna} arah={-1} />} />
+                  ) : (
+                    <Nyawa label={`BIRU x${d.duel.anggota[1]}`} isi={d.duel.hp[1]} maks={100} wajah={<Aktor sprite="kenji" />} />
+                  )}
+                </div>
+                {bos && (
+                  <p className={s.fase}>
+                    FASE {fase}{fase === 3 && " - MENGAMUK"}
+                    <meter min="0" max="1" value={1 - sisaBos} aria-label="Rage" />
+                  </p>
+                )}
+                {!bos && d.duel.combo.map((c, i) => c > 1 && <b key={`${i}-${c}`} className={s.combo} data-sisi={i}>COMBO x{c}</b>)}
+                <div className={s.lawan}>
+                  {bos ? (
+                    <div className={s.regu}>
+                      {TIM_BOS.slice(0, jumlah).map((f, i) => {
+                        const ikut = bersama || i === giliran;
+                        return (
+                          <div key={`${i}-${aksi?.k}`} className={ikut ? maju(0) : ""} style={{ left: `${(jumlah - 1 - i) * (60 / (jumlah - 1))}%`, zIndex: 9 - i }}>
+                            <Aktor sprite={f.sprite} warna={f.warna} gerak={gerak(0, ikut)} jeda={aksi ? 0 : i * -0.2} />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div key={`a${aksi?.k}`} className={maju(0)}><Aktor sprite="ronin" gerak={gerak(0)} /></div>
+                  )}
+                  <div key={`z${aksi?.k}`} className={`${maju(1)} ${bos ? s.raja : ""} ${bos && fase === 2 ? s.marah : ""} ${bos && fase === 3 ? s.amuk : ""}`}>
+                    {bos ? <Aktor sprite={BOS.sprite} warna={BOS.warna} arah={-1} gerak={gerak(1)} /> : <Aktor sprite="kenji" arah={-1} gerak={gerak(1)} />}
+                  </div>
+                  {bersama && aksi?.kena === 1 && <b key={aksi.k} className={s.serentak}>TEAM ATTACK!</b>}
+                  {aksi && (
+                    <>
+                      <i key={`e${aksi.k}`} className={s.energi} data-dari={1 - aksi.kena} />
+                      <b key={`n${aksi.k}`} className={s.angka} data-sisi={aksi.kena}>-{aksi.rusak}</b>
+                    </>
+                  )}
+                  <b key={`${r.nomor}-${tamat}`} className={s.ronde}>
+                    {tamat ? "K.O.!" : r.nomor < 0 ? (bos ? "BOS MUNCUL!" : "SIAP?") : `RONDE ${r.nomor + 1}`}
+                  </b>
+                </div>
+                {!bos && d.duel.penyerang && <p>{d.duel.penyerang} merebut soal!</p>}
+                {!guru && !bos && d.aku?.gabung && <p>Kamu TIM {d.aku.tim ? "BIRU" : "MERAH"}</p>}
+              </div>
+            );
+          })()}
+
+          {!guru && !d.aku?.gabung && !tamat && (
+            <button className={s.tombol} onClick={() => kirim("gabung")}>Ikut main</button>
+          )}
+
+          {!tamat && d.soal && (
+            <>
+              <p>Soal {r.nomor + 1}/{r.jumlah} · Waktu {d.sisa} detik</p>
+              <h3 key={r.nomor} className={s.soal}>{d.soal.pertanyaan}</h3>
+              <div className={s.pilihan}>
+                {d.soal.pilihan.map((p, i) => (
+                  <button
+                    key={`${r.nomor}-${i}`}
+                    data-warna={i}
+                    className={[
+                      d.soal.jawaban === i || (punyaku?.i === i && punyaku.benar) ? s.tepat : "",
+                      punyaku?.i === i && !punyaku.benar ? s.meleset : "",
+                      d.soal.jawaban !== null && d.soal.jawaban !== i ? s.redup : "",
+                    ].join(" ")}
+                    disabled={guru || !d.sisa || !d.aku?.gabung || d.aku.sudah}
+                    onClick={() => kirim("jawab", { pilihan: i })}
+                  >
+                    <kbd>{HURUF[i]}</kbd> {p}
+                  </button>
+                ))}
+              </div>
+              {!guru && d.aku?.sudah && d.sisa > 0 && <p>Jawaban terkirim. Tunggu waktu habis.</p>}
+            </>
+          )}
+
+          {tamat && (
+            <p className={s.hasil}>
+              {r.mode === "duel" ? juara : bosMati ? "KELAS MENANG!" : "GAME OVER"}
+            </p>
+          )}
+
+          {r.mode === "duel" && (!d.sisa || tamat) && (
+            <ol>{d.peringkat.map(([nama, skor]) => <li key={nama}>{nama}: {skor}</li>)}</ol>
+          )}
+
+          {guru && (
+            <div className={s.tengah}>
+              {!tamat && (
+                <button className={s.tombol} onClick={() => kirim("lanjut")}>
+                  {r.nomor < 0 ? "Mulai" : "Soal berikutnya"}
+                </button>
+              )}
+              <button onClick={() => kirim("tutup")}>Tutup arena</button>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

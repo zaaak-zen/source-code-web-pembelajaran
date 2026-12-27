@@ -35,7 +35,7 @@ export async function generateMetadata({ params }) {
   return { title: `Kuis: ${materi.judul}` };
 }
 
-export default async function KuisMateriPage({ params }) {
+export default async function KuisMateriPage({ params, searchParams }) {
   const jenjang = getJenjangBySlug(JENJANG_SLUG);
   const kelas = getKelasBySlug(JENJANG_SLUG, params.kelas);
   const materi = await ambilMateri(params.kelas, params.materi);
@@ -119,7 +119,12 @@ export default async function KuisMateriPage({ params }) {
 
       <section className="content-section" aria-label="Kuis materi">
         <div className="container">
-          {bank ? (
+          {searchParams?.mode !== "biasa" ? (
+            <div className="tocAction">
+              <Link className="btn btnSecondary" href="?mode=biasa">Kuis biasa</Link>{" "}
+              <Link className="btn btnSecondary" href={`/smk/${kelas.slug}/game`}>Mode game</Link>
+            </div>
+          ) : bank ? (
             <Kuis
               kelas={kelas.slug}
               materi={materi.slug}

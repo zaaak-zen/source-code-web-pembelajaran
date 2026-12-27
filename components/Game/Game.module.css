@@ -1,0 +1,134 @@
+.arena{background:#221a4a;color:#fff;padding:24px 16px;border-radius:16px}
+.arena h2,.arena h3{color:#fff}
+.tengah{display:grid;gap:12px;justify-items:center;text-align:center;margin:16px 0}
+.tombol{background:#ffd23f;color:#221a4a;border:0;border-bottom:4px solid #b88d00;border-radius:12px;padding:12px 24px;font-weight:700;cursor:pointer}
+.monster{font-size:96px;animation:kena .5s}
+.bar{width:min(320px,70vw);height:16px;background:#fff3;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:#4ade80;transition:width .6s}
+.pilihan{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.pilihan button{min-height:72px;border:0;border-radius:12px;padding:12px;color:#fff;font-weight:700;background:#c62f45;cursor:pointer}
+.pilihan button[data-warna="1"]{background:#1e63c4}
+.pilihan button[data-warna="2"]{background:#96690a}
+.pilihan button[data-warna="3"]{background:#24793a}
+.pilihan button:disabled{cursor:default;opacity:.75}
+.pilihan button.redup{opacity:.2}
+.hasil{font-size:1.5rem;text-align:center}
+@keyframes kena{30%{transform:translateX(-14px) scale(1.1)}60%{transform:translateX(10px)}}
+@media (prefers-reduced-motion:reduce){.monster{animation:none}}
+
+/* Gaya pixel */
+.arena{font-family:"Press Start 2P",monospace;font-size:12px;line-height:1.7;border:4px solid #000;border-radius:0;box-shadow:inset 0 0 0 4px #ffd23f}
+.arena h2{font-size:18px}
+.arena h3{font-size:13px;line-height:1.8}
+.arena button,.arena select{font-family:inherit}
+.tombol,.pilihan button{border-radius:0;border:4px solid #000;box-shadow:inset -4px -4px 0 #0006,inset 4px 4px 0 #fff4}
+.pilihan button{font-size:11px;line-height:1.6}
+.panggung{border:4px solid #000;padding:12px;margin:12px 0;display:grid;justify-items:center;gap:12px;image-rendering:pixelated}
+.gua{background:linear-gradient(#160b2e 75%,#4a3560 75% 78%,#2c1f3d 78%)}
+.ring{background:linear-gradient(#2b1d5c 0 35%,#d9577a 35% 55%,#f29e4c 55% 70%,#7a4a2a 70% 73%,#a86b3c 73%)}
+.bar{border:3px solid #fff;border-radius:0;background:#7a1020;height:18px}
+.bar i{background:#ffd23f}
+.hud{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;width:100%;align-items:end;font-size:9px}
+.hud .bar{width:100%}
+.hud>div:first-child .bar{transform:scaleX(-1)}
+.waktu{font-size:22px;color:#ffd23f}
+.lawan{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:150px}
+.petarung{width:clamp(72px,22vw,128px)}
+.bos{width:176px;animation:napas 1s steps(2) infinite}
+.kena{animation:kena .4s steps(3)}
+.ko{font-size:16px;color:#ffd23f;text-shadow:3px 3px 0 #000;text-align:center}
+@keyframes napas{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.bos,.kena{animation:none}}
+
+/* Arena petarung */
+.arena{background:#160f33}
+.panggung{position:relative;overflow:hidden;gap:8px;background:
+ radial-gradient(circle at 50% 38%,#ffd23f 0 34px,#ff8a3d55 36px 60px,#0000 62px),
+ linear-gradient(#0000 72%,#ffd23f 72% 73%,#5b3a55 73%),
+ repeating-linear-gradient(90deg,#0000 0 26px,#1b1140 26px 62px,#0000 62px 70px) 0 100%/100% 60% no-repeat,
+ linear-gradient(#171042,#5a2468 45%,#c94b6c 72%)}
+.gua{background:radial-gradient(ellipse at 70% 60%,#b0145866,#0000 55%),linear-gradient(#0000 80%,#ff3b6b 80% 81%,#24122f 81%),repeating-linear-gradient(90deg,#0000 0 40px,#1c0d2e 40px 58px),linear-gradient(#0b0618,#3a1048)}
+.hud{align-items:start}
+.hud>div:first-child .bar{transform:scaleX(-1)}
+.wajah{display:block;width:38px;height:34px;overflow:hidden;border:3px solid #ffd23f;background:#2a2150}
+.wajah svg{width:100%}
+.bar{transition:none}.bar i{transition:width .8s .25s}
+.lawan{position:relative;align-items:flex-end;min-height:230px;padding-bottom:8px}
+.lawan>div{filter:drop-shadow(0 6px 0 #0007)}
+.petarung{width:clamp(96px,24vw,180px)}
+.bos{width:clamp(160px,42vw,300px);animation:none;filter:drop-shadow(0 0 10px #b04bff)}
+.amuk{filter:drop-shadow(0 0 16px #ff2d2d) saturate(1.6)}
+.bos [data-mata]{animation:kedip 3s steps(1) infinite}
+.bos [data-sayap]{animation:napas .9s steps(3) infinite}
+.diam svg [data-badan],.diam svg [data-tinju]{animation:napas .8s steps(2) infinite}
+.serang{animation:maju .7s steps(6)}
+.serangKiri{animation:mundur .7s steps(6)}
+.serang [data-tinju],.serangKiri [data-tinju]{animation:tinju .35s .15s steps(2) 2}
+.lawan>.kena{animation:sakit .5s .3s steps(5);}
+.menang{animation:lompat .6s steps(4) infinite alternate}
+.lawan>.tumbang{animation:jatuh 1s steps(6) forwards}
+.guncang{animation:guncang .35s .35s steps(5)}
+.energi{position:absolute;bottom:40%;width:44px;height:22px;background:#fff;box-shadow:0 0 0 6px #ffd23f,0 0 24px 14px #ff7b00;animation:tembak .45s steps(8) forwards}
+.energi[data-dari="1"]{animation-name:tembakKiri}
+.angka,.ronde,.combo{position:absolute;color:#ffd23f;text-shadow:3px 3px 0 #000;pointer-events:none}
+.angka{top:20%;left:18%;font-size:24px;color:#ff5a5a;animation:naik 1s forwards}
+.angka[data-sisi="1"]{left:auto;right:18%}
+.combo{top:84px;left:12px;color:#fff;animation:muncul .4s}.combo[data-sisi="1"]{left:auto;right:12px}
+.ronde{top:8%;left:0;right:0;text-align:center;font-size:20px;animation:muncul .5s steps(5)}
+.fase meter{display:block;width:180px}
+.genting{color:#ff4d4d;animation:muncul .4s}
+.soal{background:#0d0818;border:4px solid #8a8fb0;padding:16px;font-size:clamp(13px,3vw,16px);animation:muncul .3s steps(4)}
+.pilihan button{clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);text-align:left;transition:transform .1s}
+.pilihan button:not(:disabled):hover{transform:translateX(8px);filter:brightness(1.25)}
+.pilihan button:not(:disabled):active{transform:scale(.95)}
+.pilihan kbd{background:#0d0818;color:#ffd23f;padding:4px 8px;margin-right:8px;font-family:inherit}
+.pilihan button.tepat{opacity:1;animation:kilat .25s steps(1) 4}
+.pilihan button.meleset{animation:guncang .4s steps(5);filter:grayscale(.7)}
+@keyframes kedip{92%{opacity:0}96%{opacity:1}}
+@keyframes maju{40%,70%{transform:translateX(60px)}}
+@keyframes mundur{40%,70%{transform:translateX(-60px)}}
+@keyframes tinju{50%{transform:translateX(5px)}}
+@keyframes sakit{20%{transform:translateX(-10px);filter:brightness(4)}60%{transform:translateX(10px);filter:sepia(1) hue-rotate(-50deg) saturate(5)}}
+@keyframes lompat{to{transform:translateY(-22px)}}
+@keyframes jatuh{to{transform:translateY(60px) rotate(-85deg);opacity:.35}}
+@keyframes guncang{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes tembak{from{left:22%}to{left:70%;opacity:.3}}
+@keyframes tembakKiri{from{left:70%}to{left:22%;opacity:.3}}
+@keyframes naik{to{transform:translateY(-44px);opacity:0}}
+@keyframes muncul{from{transform:scale(1.8);opacity:0}}
+@keyframes kilat{50%{filter:brightness(2.4)}}
+@media (max-width:600px){.arena{padding:12px 8px}.hud{font-size:7px}.lawan{min-height:190px}}
+@media (prefers-reduced-motion:reduce){.arena *{animation:none!important}}
+.hud{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.lawan>div{width:44%;max-width:300px;min-width:0;display:flex;justify-content:center}
+.lawan .bos{width:100%}
+.gua .petarung{width:70%}
+.combo{top:104px}
+.ronde{top:2%;font-size:16px}
+
+/* Sprite PNG. --u = ukuran kotak satu frame */
+.lawan{--u:clamp(300px,70vw,440px);min-height:250px;overflow:hidden;align-items:flex-end;padding:0 0 34px}
+.aktor{width:var(--u);height:var(--u);flex:none;image-rendering:pixelated;background-repeat:no-repeat}
+@keyframes bingkai{from{background-position-x:0}to{background-position-x:100%}}
+.lawan>div{width:44%;max-width:none;overflow:visible;filter:none}
+.lawan>.tumbang,.lawan>.kena{animation:none}
+.lawan>.kena{animation:sakit .5s .3s steps(5)}
+.lawan>.regu{position:relative;width:54%;height:200px}
+.regu>div{position:absolute;bottom:0;width:40%;display:flex;justify-content:center}
+.regu .aktor{--u:clamp(230px,50vw,300px)}
+.lawan>.raja{--u:clamp(440px,100vw,640px);width:44%;display:flex;justify-content:center;filter:drop-shadow(0 0 8px #b04bff)}
+.lawan>.raja.marah{filter:drop-shadow(0 0 14px #ff8a00)}
+.lawan>.raja.amuk{filter:drop-shadow(0 0 20px #ff2d2d)}
+.wajah .aktor{--u:150px;margin:-50px 0 0 -58px}
+.serentak{position:absolute;top:22%;left:0;right:0;text-align:center;font-size:18px;color:#fff;text-shadow:3px 3px 0 #c62f45;animation:muncul .4s steps(4)}
+/* Ukuran karakter diperbesar */
+.lawan{--u:clamp(460px,130vw,620px)}
+.lawan>div{display:flex;justify-content:center}
+.lawan>.regu{display:block}
+.regu .aktor{--u:clamp(330px,80vw,430px)}
+.lawan>.raja{--u:clamp(720px,190vw,920px)}
+.wajah .aktor{--u:210px;margin:-72px 0 0 -88px}
+/* Iblis: gambarnya memenuhi frame, jadi kotaknya lebih kecil */
+.lawan>.raja{--u:clamp(200px,48vw,420px)}
+.lawan>.raja.amuk{filter:drop-shadow(0 0 20px #ff2d2d) saturate(1.4) brightness(1.15)}
+.wajah .aktor[data-sprite="iblis"]{--u:64px;margin:-8px 0 0 -16px}

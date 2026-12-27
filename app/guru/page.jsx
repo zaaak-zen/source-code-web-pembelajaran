@@ -121,6 +121,9 @@ export default async function PanelGuruPage() {
                 terendah dan tertinggi per materi.
               </p>
               <p className="panelAction">
+                <Link className="btn btnSecondary btnSm" href="/guru/game">
+                  Arena game
+                </Link>{" "}
                 <Link className="btn btnSecondary btnSm" href="/guru/nilai">
                   Lihat rekap
                   <IconArrowRight size={15} />
