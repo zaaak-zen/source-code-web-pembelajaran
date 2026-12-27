@@ -18,22 +18,31 @@ function Nyawa({ label, isi, maks, wajah }) {
   );
 }
 
-export default function Arena({ kelas, guru = false, materi = [] }) {
+// Duel dan Bos punya ruang sendiri, jadi bisa berjalan bersamaan.
+export default function Arena(props) {
+  const [mode, setMode] = useState("duel");
+  return <Ruang key={mode} {...props} mode={mode} setMode={setMode} />;
+}
+
+function Ruang({ kelas, guru = false, materi = [], mode, setMode }) {
   const [d, setD] = useState(null);
   const [pesan, setPesan] = useState("");
   const [pilih, setPilih] = useState(materi[0]?.slug ?? "");
 
   const muat = useCallback(async () => {
     try {
-      const res = await fetch(`/api/game?kelas=${kelas}${guru ? "&guru=1" : ""}`, { cache: "no-store" });
+      const res = await fetch(`/api/game?kelas=${kelas}&mode=${mode}${guru ? "&guru=1" : ""}`, { cache: "no-store" });
       const data = await res.json();
-      if (!res.ok) return setPesan(data.error);
+      if (!res.ok) {
+        setD(null);
+        return setPesan(data.error);
+      }
       setD(data);
       setPesan("");
     } catch {
       setPesan("Koneksi terputus, mencoba lagi…");
     }
-  }, [kelas, guru]);
+  }, [kelas, guru, mode]);
 
   // Layar diperbarui sendiri setiap 1,5 detik.
   useEffect(() => {
@@ -70,7 +79,7 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
     const res = await fetch("/api/game", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ aksi, kelas, ...lain }),
+      body: JSON.stringify({ aksi, kelas, mode, ...lain }),
     });
     const hasil = await res.json();
     if (!res.ok) setPesan(hasil.error);
@@ -111,7 +120,6 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
     return () => { clearTimeout(t); setMulai(false); };
   }, [r?.id, r?.nomor]);
   const punyaku = r && milik?.kunci === `${r.id}-${r.nomor}` ? milik : null;
-  const buat = (mode) => kirim("buat", { mode, materi: pilih });
   const bosMati = d?.bos?.hp === 0;
   const kalah = d?.bos?.kelas === 0;
   const [merah, biru] = d?.duel?.hp ?? [100, 100];
@@ -152,18 +160,12 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
       {pesan && <p role="alert">{pesan}</p>}
       {!d && !pesan && <p>Memuat…</p>}
 
-      {guru && d && !r && (
-        <div className={s.tengah}>
-          <label>Materi{" "}
-            <select value={pilih} onChange={(e) => setPilih(e.target.value)}>
-              {materi.map((m) => <option key={m.slug} value={m.slug}>{m.judul}</option>)}
-            </select>
-          </label>
-          <button className={s.tombol} onClick={() => buat("duel")}>Buka Kuis Duel</button>
-          <button className={s.tombol} onClick={() => buat("bos")}>Buka Bos Kuis</button>
-        </div>
-      )}
-      {!guru && d && !r && <p className={s.tengah}>Menunggu guru membuka arena…</p>}
+      <div className={s.menu}>
+        {[["duel", "Kuis Duel"], ["bos", "Bos Kuis"]].map(([m, nama]) => (
+          <button key={m} type="button" className={s.tombol} aria-pressed={mode === m} onClick={() => setMode(m)}>{nama}</button>
+        ))}
+      </div>
+      {d && !r && <p className={s.tengah}>Belum ada soal kuis untuk kelas ini.</p>}
 
       {r && (
         <>
@@ -326,9 +328,23 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
             <ol>{d.peringkat.map(([nama, skor]) => <li key={nama}>{nama}: {skor}</li>)}</ol>
           )}
 
+          {tamat && !guru && d.aku?.gabung && (
+            <div className={s.tengah}>
+              <button type="button" className={s.tombol} disabled={d.setuju.includes(d.aku.nama)} onClick={() => kirim("ulang")}>
+                {d.setuju.includes(d.aku.nama) ? "Menunggu yang lain…" : "Main lagi"}
+              </button>
+              <p>{d.setuju.length}/{d.daftar.length} pemain setuju</p>
+            </div>
+          )}
+
           {guru && (
             <div className={s.tengah}>
-              <button onClick={() => kirim("tutup")}>Tutup arena</button>
+              <label>Materi{" "}
+                <select value={pilih} onChange={(e) => setPilih(e.target.value)}>
+                  {materi.map((m) => <option key={m.slug} value={m.slug}>{m.judul}</option>)}
+                </select>
+              </label>
+              <button type="button" className={s.tombol} onClick={() => kirim("buat", { materi: pilih })}>Buat game baru</button>
             </div>
           )}
         </>

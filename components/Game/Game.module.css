@@ -163,3 +163,5 @@
 .nama[data-baris="1"]{bottom:168px}
 .nama[data-baris="2"]{bottom:186px}
 .hitung{position:absolute;z-index:20;top:28%;left:0;right:0;text-align:center;font-size:48px;color:#ffd23f;text-shadow:5px 5px 0 #000;pointer-events:none;animation:muncul .4s steps(4)}
+.menu{display:flex;justify-content:center;gap:8px;margin:8px auto}
+.menu button[aria-pressed="false"]{background:#4a4270;color:#fff}
