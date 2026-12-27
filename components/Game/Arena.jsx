@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Aktor from "./Sprite";
 import { TIM_BOS, DAFTAR_BOS } from "@/config/petarung";
 import s from "./Game.module.css";
+import Peringkat from "@/components/Peringkat/Peringkat";
 import { aktifkanSuara, bunyi } from "@/lib/game/suara";
 
 const HURUF = ["A", "B", "C", "D"];
@@ -207,12 +208,7 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode, kode, setKode 
       )}
       {d && !r && <p className={s.tengah}>{kode ? "Room ini sudah ditutup." : "Belum ada soal kuis untuk kelas ini."}</p>}
 
-      {d?.peringkatKelas?.length > 0 && (r?.nomor < 0 || tamat) && (
-        <div className={s.tengah}>
-          <h3>Peringkat Kelas</h3>
-          {d.peringkatKelas.map(([nama, skor], i) => <p key={nama}>{i + 1}. {nama} · {skor}</p>)}
-        </div>
-      )}
+      {(r?.nomor < 0 || tamat) && <Peringkat data={d.peringkatKelas} satuan="poin" />}
 
       {r && (
         <>

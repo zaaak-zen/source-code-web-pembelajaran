@@ -32,6 +32,7 @@ import {
 } from "@/components/Icons/Icons";
 import styles from "./Kuis.module.css";
 import Selesai from "./Selesai";
+import Peringkat from "@/components/Peringkat/Peringkat";
 import MemeLayar, { memeAcak, memeAkhir } from "./Meme";
 import { DETIK_PER_SOAL, hitungPoin } from "@/lib/kuis/poin";
 import { bukaSuara, putarSuara } from "@/lib/kuis/suara";
@@ -45,6 +46,7 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, namaSiswa }) {
   const [skor, setSkor] = useState(null);
   const [tersimpan, setTersimpan] = useState(false);
   const [papanSkor, setPapanSkor] = useState(null);
+  const [peringkatKelas, setPeringkatKelas] = useState(null);
   const [status, setStatus] = useState("idle");
   const [pesan, setPesan] = useState("");
   const [dinilai, setDinilai] = useState(false);
@@ -119,6 +121,7 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, namaSiswa }) {
     setSkor(null);
     setTersimpan(false);
     setPapanSkor(null);
+    setPeringkatKelas(null);
     setDinilai(false);
     setPesan("");
     setNomor(0);
@@ -246,6 +249,7 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, namaSiswa }) {
       setSkor({ benar: data.skor, total: data.total });
       setTersimpan(Boolean(data.tersimpan));
       setPapanSkor(data.papanSkor ?? null);
+      setPeringkatKelas(data.peringkatKelas ?? null);
       setDinilai(true);
       setMemeAktif(null);
       putarSuara(memeAkhir(data.skor)?.suara);
@@ -743,6 +747,8 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, namaSiswa }) {
                   </div>
                 </div>
               </div>
+
+              <Peringkat data={peringkatKelas} satuan="benar" />
 
               {papanSkor ? (
                 <div className={styles.papanSkor}>

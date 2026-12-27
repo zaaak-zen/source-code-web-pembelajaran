@@ -4,6 +4,7 @@ import { punyaAksesKelas } from "@/lib/kelas/akses";
 import { namaSiswaAbsen } from "@/lib/kelas/absensi";
 import { ambilBank, ambilPetaBank } from "@/lib/kuis/bank";
 import { acakSoal } from "@/lib/kuis/soal";
+import { batasPeriode, peringkatPeriode } from "@/lib/peringkat";
 
 export const dynamic = "force-dynamic";
 const DETIK = 20;
@@ -76,14 +77,13 @@ async function sibukDiRuangLain(db, kelas, idIni, nama) {
   return false;
 }
 
-// Peringkat kelas: total poin dari semua game yang sudah tamat.
+// Peringkat kelas dari game yang sudah tamat minggu ini.
 async function peringkatKelas(db, kelas) {
-  const { data, error } = await db.from("game_skor").select("nama,skor").eq("kelas", kelas).limit(5000);
-  if (error) return [];
-  const total = {};
-  for (const b of data) total[b.nama] = (total[b.nama] ?? 0) + b.skor;
-  return Object.entries(total).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const { data, error } = await db.from("game_skor").select("nama,skor,dibuat_pada").eq("kelas", kelas)
+    .gte("dibuat_pada", new Date(batasPeriode().minggu).toISOString()).order("dibuat_pada", { ascending: false }).limit(1000);
+  return error ? null : peringkatPeriode(data);
 }
+
 const PESAN_SIBUK = "Kamu masih ikut game di ruang lain. Selesaikan dulu, ya.";
 
 export async function GET(request) {

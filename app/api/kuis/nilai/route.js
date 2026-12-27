@@ -1,6 +1,7 @@
 import { bacaTokenKuis } from "@/lib/kuis/token";
 import { namaSiswaAbsen } from "@/lib/kelas/absensi";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { batasPeriode, peringkatPeriode } from "@/lib/peringkat";
 
 /*
  * Route handler penilaian kuis (/api/kuis/nilai)
@@ -124,6 +125,14 @@ async function ambilPapanSkor(supabase, kelas, materi, nama) {
   };
 }
 
+// Peringkat harian/mingguan: jumlah nilai terbaik tiap materi.
+async function ambilPeringkatKelas(supabase, kelas) {
+  const { data, error } = await supabase.from("kuis_hasil").select("nama,skor,materi,dibuat_pada").eq("kelas", kelas)
+    .not("nama", "is", null).gte("dibuat_pada", new Date(batasPeriode().minggu).toISOString())
+    .order("dibuat_pada", { ascending: false }).limit(1000);
+  return error ? null : peringkatPeriode(data, (b) => b.materi);
+}
+
 export async function POST(request) {
   let isiPermintaan;
 
@@ -215,5 +224,7 @@ export async function POST(request) {
     ? await ambilPapanSkor(supabase, data.kelas, data.materi, nama)
     : { daftar: [], totalPeserta: 0, peringkat: null };
 
-  return respons({ skor, total, hasil, tersimpan, papanSkor });
+  const peringkatKelas = supabase ? await ambilPeringkatKelas(supabase, data.kelas) : null;
+
+  return respons({ skor, total, hasil, tersimpan, papanSkor, peringkatKelas });
 }
