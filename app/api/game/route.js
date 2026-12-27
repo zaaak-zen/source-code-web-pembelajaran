@@ -8,7 +8,7 @@ import { acakSoal } from "@/lib/kuis/soal";
 export const dynamic = "force-dynamic";
 const DETIK = 20;
 const TUNGGU = 30; // detik untuk siswa bergabung sebelum soal pertama
-const JEDA = 5; // detik melihat jawaban sebelum soal berikutnya
+const JEDA = 2; // detik melihat jawaban sebelum soal berikutnya
 // Tim ditentukan dari nama, jadi tidak berpindah selama permainan.
 const tim = (nama) => [...nama].reduce((a, c) => a + c.charCodeAt(0), 0) % 2;
 const json = (data, status = 200) => Response.json(data, { status });
@@ -158,6 +158,18 @@ export async function POST(request) {
       const benar = pilihan === soal.jawaban;
       // Jawaban kedua ditolak oleh primary key, jadi tidak bisa diganti.
       await db.from("game_jawab").insert({ ruang_id: r.id, nama: aku.nama, nomor: r.nomor, benar, poin: benar ? 500 + Math.round(sisa * 1000) : 0 });
+      // Kalau semua pemain sudah menjawab, soal langsung ditutup.
+      // Di duel, jawaban benar sudah menutup soal sendiri.
+      if (!(r.mode === "duel" && benar)) {
+        const { data: semua } = await db.from("game_jawab").select("nama,nomor").eq("ruang_id", r.id);
+        const pemain = new Set((semua ?? []).map((b) => b.nama));
+        const menjawab = (semua ?? []).filter((b) => b.nomor === r.nomor).length;
+        if (pemain.size && menjawab >= pemain.size) {
+          // Waktu mulai dimundurkan supaya soal ini dianggap sudah habis.
+          const habis = new Date(Date.now() - DETIK * 1000).toISOString();
+          await db.from("game_ruang").update({ mulai_pada: habis }).eq("kelas", kelas).eq("nomor", r.nomor);
+        }
+      }
       return json({ benar });
     }
     return json({ ok: true });

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Aktor from "./Sprite";
 import { TIM_BOS, BOS } from "@/config/petarung";
 import s from "./Game.module.css";
+import { aktifkanSuara, aturBisu, bunyi } from "@/lib/game/suara";
 
 const HURUF = ["A", "B", "C", "D"];
 
@@ -63,6 +64,8 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
     return () => clearTimeout(t);
   }, [aksi]);
 
+  const [senyap, setSenyap] = useState(false);
+
   async function kirim(aksi, lain) {
     const res = await fetch("/api/game", {
       method: "POST",
@@ -72,6 +75,7 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
     const hasil = await res.json();
     if (!res.ok) setPesan(hasil.error);
     else if (aksi === "jawab") setMilik({ kunci: `${d.ruang.id}-${d.ruang.nomor}`, i: lain.pilihan, benar: hasil.benar });
+    if (res.ok && aksi === "jawab") bunyi(hasil.benar ? "benar" : "salah");
     muat();
   }
 
@@ -85,8 +89,35 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
   const tamat = r && (r.selesai || (r.mode === "bos" ? bosMati || kalah : ko));
   const juara = merah === biru ? "SERI!" : merah > biru ? "TIM MERAH MENANG!" : "TIM BIRU MENANG!";
 
+  // Suara serangan mengikuti gerakan karakter.
+  useEffect(() => {
+    if (!aksi) return;
+    bunyi(r?.nomor % 2 ? "serang2" : "serang");
+    bunyi("kena");
+    if (r?.mode === "bos" && rantai.current >= 3 && aksi.kena === 1) bunyi("serentak");
+  }, [aksi?.k]);
+
+  // Suara saat ronde baru, bos muncul, dan permainan tamat.
+  useEffect(() => {
+    if (!r) return;
+    if (tamat) {
+      bunyi("ko");
+      const t = setTimeout(() => bunyi(r.mode === "bos" && !bosMati ? "kalah" : "menang"), 1200);
+      return () => clearTimeout(t);
+    }
+    bunyi(r.nomor >= 0 ? "ronde" : r.mode === "bos" ? "bos" : "ronde");
+  }, [r?.id, r?.nomor, Boolean(tamat)]);
+
+  // Detak 5 detik terakhir.
+  useEffect(() => {
+    if (d?.soal && d.sisa > 0 && d.sisa <= 5) bunyi("detik");
+  }, [d?.sisa]);
+
   return (
-    <div className={s.arena}>
+    <div className={s.arena} onPointerDown={aktifkanSuara}>
+      <button type="button" onClick={() => { aturBisu(!senyap); setSenyap(!senyap); }}>
+        {senyap ? "🔇 Suara mati" : "🔊 Suara nyala"}
+      </button>
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" />
       {pesan && <p role="alert">{pesan}</p>}
       {!d && !pesan && <p>Memuat…</p>}
@@ -207,7 +238,7 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
                   </button>
                 ))}
               </div>
-              {!guru && d.aku?.sudah && d.sisa > 0 && <p>Jawaban terkirim. Tunggu waktu habis.</p>}
+              {!guru && d.aku?.sudah && d.sisa > 0 && <p>Jawaban terkirim. Menunggu pemain lain…</p>}
             </>
           )}
 
