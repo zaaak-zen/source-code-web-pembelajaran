@@ -19,7 +19,7 @@
  *   (satu baris per nama berisi skor terbaik).
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   IconArrowLeft,
   IconArrowRight,
@@ -79,14 +79,26 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, namaSiswa }) {
   const [sisa, setSisa] = useState({});
   const [sisaSaatJawab, setSisaSaatJawab] = useState({});
   const sisaSekarang = sisa[nomor] ?? DETIK_PER_SOAL;
+  // True selama jawaban dikirim ke server untuk diperiksa.
+  const [memeriksa, setMemeriksa] = useState(false);
+  // Soal yang sudah dicoba diperiksa otomatis saat waktunya habis.
+  const otomatis = useRef(new Set());
 
   useEffect(() => {
     if (!soal || dinilai || status !== "ready") return;
-    // Sudah dijawab: waktu berhenti.
-    if (jawaban[nomor] !== undefined) return;
+    // Sudah diperiksa: waktu berhenti.
+    if (cek[nomor] || memeriksa) return;
 
     // Waktu habis: pindah sendiri ke soal berikutnya.
     if (sisaSekarang <= 0) {
+      // Sudah memilih tapi belum menekan Lanjut: periksa pilihannya.
+      if (jawaban[nomor] !== undefined) {
+        if (!otomatis.current.has(nomor)) {
+          otomatis.current.add(nomor);
+          kunciJawaban(nomor);
+        }
+        return;
+      }
       setMemeAktif((ada) => ada ?? memeAcak("habis"));
       if (nomor >= soal.length - 1) return;
       const pindah = setTimeout(() => setNomor(nomor + 1), 1500);
@@ -98,7 +110,8 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, namaSiswa }) {
       1000
     );
     return () => clearTimeout(detak);
-  }, [soal, dinilai, status, nomor, sisaSekarang, jawaban]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [soal, dinilai, status, nomor, sisaSekarang, jawaban, cek, memeriksa]);
 
   function aturUlang() {
     setJawaban({});
@@ -112,6 +125,8 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, namaSiswa }) {
     setSisa({});
     setSisaSaatJawab({});
     setCek({});
+    setMemeriksa(false);
+    otomatis.current.clear();
     setMemeAktif(null);
   }
 
@@ -152,32 +167,54 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, namaSiswa }) {
     }
   }
 
-  async function pilih(indexSoal, indexPilihan) {
+  /* Memilih saja; masih bisa diganti sampai tombol Lanjut ditekan. */
+  function pilih(indexSoal, indexPilihan) {
     const waktu = sisa[indexSoal] ?? DETIK_PER_SOAL;
-    // Jawaban pertama langsung terkunci.
-    if (dinilai || waktu <= 0 || jawaban[indexSoal] !== undefined) return;
+    if (dinilai || waktu <= 0 || cek[indexSoal] || memeriksa) return;
 
     bukaSuara();
     setPesan("");
     setJawaban((lama) => ({ ...lama, [indexSoal]: indexPilihan }));
-    setSisaSaatJawab((lama) => ({ ...lama, [indexSoal]: waktu }));
+  }
+
+  /* Periksa dan kunci jawaban, tampilkan hasilnya, lalu pindah soal. */
+  async function kunciJawaban(indexSoal) {
+    bukaSuara();
+    setMemeriksa(true);
+    setPesan("");
 
     try {
       const respons = await fetch("/api/kuis/cek", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, nomor: indexSoal, pilihan: indexPilihan }),
+        body: JSON.stringify({
+          token,
+          nomor: indexSoal,
+          pilihan: jawaban[indexSoal],
+        }),
       });
       const data = await respons.json().catch(() => ({}));
       if (!respons.ok) throw new Error(data.error);
 
+      setSisaSaatJawab((lama) => ({
+        ...lama,
+        [indexSoal]: sisa[indexSoal] ?? DETIK_PER_SOAL,
+      }));
       setJawaban((lama) => ({ ...lama, [indexSoal]: data.pilihan }));
       setCek((lama) => ({ ...lama, [indexSoal]: data }));
       setMemeAktif(memeAcak(data.benar ? "benar" : "salah"));
+
+      // Beri waktu melihat hasilnya sebelum pindah.
+      if (indexSoal < soal.length - 1) {
+        setTimeout(
+          () => setNomor((n) => (n === indexSoal ? indexSoal + 1 : n)),
+          1800
+        );
+      }
     } catch (error) {
-      // Buka kuncinya lagi supaya bisa dicoba ulang.
-      setJawaban((lama) => ({ ...lama, [indexSoal]: undefined }));
-      setPesan(error.message || "Jawaban gagal diperiksa. Coba lagi.");
+      setPesan(error.message || "Jawaban gagal diperiksa. Tekan Lanjut lagi.");
+    } finally {
+      setMemeriksa(false);
     }
   }
 
@@ -410,7 +447,7 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, namaSiswa }) {
                 <fieldset
                   className={styles.fieldset}
                   disabled={
-                    dinilai || sisaSekarang <= 0 || jawabanDipilih !== undefined
+                    dinilai || sisaSekarang <= 0 || Boolean(kunci) || memeriksa
                   }
                 >
                   <legend className={styles.legend}>
@@ -525,20 +562,38 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, namaSiswa }) {
                 </button>
 
                 <div className={styles.navTengah}>
-                  {nomor < soal.length - 1 ? (
+                  {nomor < soal.length - 1 ||
+                  (!dinilai &&
+                    jawaban[nomor] !== undefined &&
+                    !cek[nomor]) ? (
                     <button
+                      key="lanjut"
                       type="button"
                       className="btn btnPrimary"
-                      onClick={() =>
-                        setNomor((n) => Math.min(n + 1, soal.length - 1))
+                      onClick={() => {
+                        if (
+                          !dinilai &&
+                          jawaban[nomor] !== undefined &&
+                          !cek[nomor]
+                        ) {
+                          kunciJawaban(nomor);
+                        } else {
+                          setNomor((n) => Math.min(n + 1, soal.length - 1));
+                        }
+                      }}
+                      disabled={
+                        memeriksa ||
+                        (!dinilai &&
+                          jawaban[nomor] === undefined &&
+                          sisaSekarang > 0)
                       }
-                      disabled={jawaban[nomor] === undefined && sisaSekarang > 0}
                     >
                       Lanjut
                       <IconArrowRight size={16} />
                     </button>
                   ) : (
                     <button
+                      key="periksa"
                       type="submit"
                       className="btn btnPrimary"
                       disabled={
