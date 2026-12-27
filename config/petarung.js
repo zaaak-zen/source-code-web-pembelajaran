@@ -2,6 +2,11 @@
 // Menambah karakter: taruh PNG (strip mendatar) di public/sprite/<nama>/ lalu daftarkan di sini.
 // frame = jumlah gambar per file; kaki = posisi telapak (0-1); hadap = 1 kanan, -1 kiri.
 export const PETARUNG = {
+  // Minotaur & Frost Guardian karya chierit (CC BY 4.0). Penyihir karya LuizMelo (CC0).
+  minotaur: { kaki: 1, hadap: -1, isi: 0.352, frame: { idle: 16, serang: 16, serang2: 16, kena: 4, kalah: 6, lari: 12 } },
+  frost: { kaki: 1, hadap: -1, isi: 0.5, frame: { idle: 6, serang: 14, serang2: 14, kena: 7, kalah: 16, lari: 10 } },
+  "penyihir-api": { kaki: 1, hadap: 1, isi: 0.444, frame: { idle: 8, serang: 8, serang2: 8, kena: 3, kalah: 7, lari: 8 } },
+  "penyihir-gelap": { kaki: 1, hadap: 1, isi: 0.414, frame: { idle: 10, serang: 13, serang2: 13, kena: 3, kalah: 18, lari: 8 } },
   // "Boss: Demon Slime" karya chierit, lisensi CC BY 4.0 (nama pembuat wajib dicantumkan).
   demon: { kaki: 1, hadap: -1, frame: { idle: 6, serang: 9, serang2: 9, kena: 5, kalah: 9, lari: 8 } },
   iblis: { kaki: 0.96, hadap: -1, frame: { idle: 4, serang: 6, serang2: 6, kena: 3, kalah: 6, lari: 4 } },
@@ -17,4 +22,12 @@ export const TIM_BOS = [
   { sprite: "kenji", warna: "hue-rotate(200deg)" },
   { sprite: "ronin", warna: "hue-rotate(250deg)" },
 ];
-export const BOS = { sprite: "demon", warna: "none" };
+// Bos berganti tiap game baru, di bab mana pun.
+// "besar" mengatur ukuran, "efek" mengatur serangan (golok atau sihir).
+export const DAFTAR_BOS = [
+  { nama: "RAJA IBLIS", sprite: "demon", warna: "none", efek: "golok" },
+  { nama: "MINOTAUR", sprite: "minotaur", warna: "none", efek: "golok", besar: 1.35 },
+  { nama: "PENJAGA ES", sprite: "frost", warna: "none", efek: "sihir", warnaEfek: "hue-rotate(-70deg)", besar: 1 },
+  { nama: "PENYIHIR API", sprite: "penyihir-api", warna: "none", efek: "sihir", besar: 1.1 },
+  { nama: "PENYIHIR GELAP", sprite: "penyihir-gelap", warna: "none", efek: "sihir", besar: 1 },
+];

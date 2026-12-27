@@ -178,3 +178,9 @@
 .tebas[data-senjata="golok"]{width:220px;height:220px;bottom:8%;left:8%;background-image:url(/arena/tebas-golok.png)}
 @keyframes tebas{0%{opacity:1;background-position-x:0}25%{opacity:1;background-position-x:33.333%}50%{opacity:1;background-position-x:66.667%}75%{opacity:1;background-position-x:100%}100%{opacity:0;background-position-x:100%}}
 @media (max-width:600px){.tebas{width:105px;height:105px}.tebas[data-senjata="golok"]{width:160px;height:160px}}
+/* Iblis: gambarnya memenuhi frame, jadi kotaknya lebih kecil */
+.lawan>.raja .aktor[data-sprite="iblis"]{--u:clamp(200px,48vw,420px);margin-top:0}
+/* Bos tambahan: ukuran mengikuti tinggi badan, bukan ukuran bingkai */
+.lawan>.raja .aktor[data-isi]{--tinggi:calc(clamp(130px,32vw,220px) * var(--besar, 1));--u:calc(var(--tinggi) / var(--isi));margin-top:calc(var(--tinggi) - var(--u))}
+.wajah .aktor[data-isi]{--u:calc(40px / var(--isi));margin:calc(34px - var(--u)) 0 0 calc(16px - var(--u) / 2)}
+.tebas[data-senjata="sihir"]{background-image:url(/arena/tebas-sihir.png)}

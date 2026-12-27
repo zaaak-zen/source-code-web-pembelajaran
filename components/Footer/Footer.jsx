@@ -86,6 +86,13 @@ export default function Footer() {
           &copy; {new Date().getFullYear()} {siteConfig.name}
           {rights ? `. ${rights}` : "."}
         </p>
+        <p>
+          <small>
+            Gambar karakter game (disesuaikan): <a href="https://chierit.itch.io">chierit</a> (
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) dan{" "}
+            <a href="https://luizmelo.itch.io">LuizMelo</a> (CC0).
+          </small>
+        </p>
       </div>
     </footer>
   );

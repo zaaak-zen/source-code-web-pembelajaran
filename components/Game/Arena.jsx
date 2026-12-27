@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Aktor from "./Sprite";
-import { TIM_BOS, BOS } from "@/config/petarung";
+import { TIM_BOS, DAFTAR_BOS } from "@/config/petarung";
 import s from "./Game.module.css";
 import { aktifkanSuara, bunyi } from "@/lib/game/suara";
 
@@ -97,6 +97,8 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode }) {
   }, [d?.daftar?.length]);
 
   const r = d?.ruang;
+  // Dipilih dari kode ruang, jadi semua HP melihat bos yang sama.
+  const BOS = DAFTAR_BOS[[...(r?.id ?? "")].reduce((a, c) => a + c.charCodeAt(0), 0) % DAFTAR_BOS.length];
   // Hitungan 3-2-1 berjalan di HP sendiri supaya tidak ada angka yang terlewat.
   const [hitung, setHitung] = useState(null);
   const batas = useRef(0);
@@ -199,7 +201,7 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode }) {
                   )}
                   <b key={d.sisa} className={`${s.waktu} ${d.soal && d.sisa <= 5 ? s.genting : ""}`}>{d.soal ? d.sisa : "VS"}</b>
                   {bos ? (
-                    <Nyawa label="RAJA IBLIS" isi={d.bos.hp} maks={d.bos.maks} wajah={<Aktor sprite={BOS.sprite} warna={BOS.warna} arah={-1} />} />
+                    <Nyawa label={BOS.nama} isi={d.bos.hp} maks={d.bos.maks} wajah={<Aktor sprite={BOS.sprite} warna={BOS.warna} arah={-1} />} />
                   ) : (
                     <Nyawa label={`BIRU x${d.duel.anggota[1]}`} isi={d.duel.hp[1]} maks={100} wajah={<Aktor sprite="kenji" />} />
                   )}
@@ -227,7 +229,7 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode }) {
                   ) : (
                     <div key={`a${aksi?.k}`} className={maju(0)}><Aktor {...petarung(0, "ronin")} gerak={gerak(0)} />{namaDuel(0)}</div>
                   )}
-                  <div key={`z${aksi?.k}`} className={`${maju(1)} ${bos ? s.raja : ""} ${bos && fase === 2 ? s.marah : ""} ${bos && fase === 3 ? s.amuk : ""}`}>
+                  <div key={`z${aksi?.k}`} style={bos ? { "--besar": BOS.besar ?? 1 } : undefined} className={`${maju(1)} ${bos ? s.raja : ""} ${bos && fase === 2 ? s.marah : ""} ${bos && fase === 3 ? s.amuk : ""}`}>
                     {bos ? <Aktor sprite={BOS.sprite} warna={BOS.warna} arah={-1} gerak={gerak(1)} /> : <Aktor {...petarung(1, "kenji")} arah={-1} gerak={gerak(1)} />}
                     {!bos && namaDuel(1)}
                   </div>
@@ -235,7 +237,7 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode }) {
                   {bersama && aksi?.kena === 1 && <b key={aksi.k} className={s.serentak}>TEAM ATTACK!</b>}
                   {aksi && (
                     <>
-                      <i key={`e${aksi.k}`} className={s.tebas} data-kena={aksi.kena} data-senjata={bos && aksi.kena === 0 ? "golok" : "samurai"} />
+                      <i key={`e${aksi.k}`} className={s.tebas} data-kena={aksi.kena} data-senjata={bos && aksi.kena === 0 ? BOS.efek : "samurai"} style={bos && aksi.kena === 0 ? { filter: BOS.warnaEfek } : undefined} />
                       <b key={`n${aksi.k}`} className={s.angka} data-sisi={aksi.kena}>-{aksi.rusak}</b>
                     </>
                   )}
@@ -243,9 +245,6 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode }) {
                     {tamat ? "K.O.!" : r.nomor < 0 ? (bos ? "BOS MUNCUL!" : "SIAP?") : `RONDE ${r.nomor + 1}`}
                   </b>
                 </div>
-                {bos && (
-                  <small>Bos: <a href="https://chierit.itch.io/boss-demon-slime">chierit</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (disesuaikan)</small>
-                )}
                 {!bos && d.duel.penyerang && <p>{d.duel.penyerang} merebut soal!</p>}
                 {!guru && !bos && d.aku?.gabung && <p>Kamu TIM {d.aku.tim ? "BIRU" : "MERAH"}</p>}
               </div>
