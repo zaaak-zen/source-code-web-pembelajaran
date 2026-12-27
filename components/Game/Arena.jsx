@@ -93,7 +93,7 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
     // Di Bos Kuis, kena === 0 berarti bos yang menyerang kelas.
     if (r?.mode === "bos" && aksi.kena === 0) return void bunyi("bosSerang");
     bunyi(r?.nomor % 2 ? "serang2" : "serang");
-    bunyi("kena");
+    bunyi(r?.mode === "bos" && aksi.kena === 1 ? "kenaBos" : "kena");
     if (r?.mode === "bos" && rantai.current >= 3 && aksi.kena === 1) bunyi("serentak");
   }, [aksi?.k]);
 
