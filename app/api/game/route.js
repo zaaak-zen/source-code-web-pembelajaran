@@ -86,6 +86,15 @@ export async function GET(request) {
     }
     const pemain = Object.keys(skor).length;
     const total = pemain * r.soal.length;
+    // Bos Kuis: tidak menjawab sampai soal ditutup dihitung salah.
+    // Yang gabung di tengah permainan baru dihitung mulai soal berikutnya.
+    if (!duel) {
+      const gabung = baris.filter((b) => b.nomor === -1);
+      for (let n = 0; n < r.soal.length && ditutup(n); n++) {
+        const menjawab = new Set(baris.filter((b) => b.nomor === n).map((b) => b.nama));
+        salah += gabung.filter((g) => Math.floor(g.poin / 10) <= n && !menjawab.has(g.nama)).length;
+      }
+    }
     const hpBos = Math.max(1, Math.ceil(total * 0.6));
     const hpKelas = Math.max(1, Math.ceil(total * 0.4));
     const soal = berjalan ? r.soal[r.nomor] : null;
@@ -110,13 +119,13 @@ export async function GET(request) {
       soal: soal && { pertanyaan: soal.pertanyaan, pilihan: soal.pilihan, jawaban: sisa && !direbut ? null : soal.jawaban },
       pemain,
       duel: { hp: hpTim, anggota, combo, penyerang: juara[r.nomor]?.nama ?? null },
-      // Baris bernomor -1 = daftar gabung. Kolom poin-nya dipakai menyimpan pilihan karakter.
-      daftar: baris.filter((b) => b.nomor === -1).map((b) => ({ nama: b.nama, karakter: b.poin })).sort((a, b) => a.nama.localeCompare(b.nama)),
+      // Baris bernomor -1 = daftar gabung. Poin = karakter + 10 x nomor soal pertama yang dihitung.
+      daftar: baris.filter((b) => b.nomor === -1).map((b) => ({ nama: b.nama, karakter: b.poin % 10 })).sort((a, b) => a.nama.localeCompare(b.nama)),
       peringkat: Object.entries(skor).sort((a, b) => b[1] - a[1]).slice(0, 5),
       bos: { hp: Math.max(0, hpBos - benar), maks: hpBos, kelas: Math.max(0, hpKelas - salah), maksKelas: hpKelas },
       aku: aku.nama && {
         tim: tim(aku.nama),
-        karakter: baris.find((b) => b.nama === aku.nama && b.nomor === -1)?.poin ?? 0,
+        karakter: (baris.find((b) => b.nama === aku.nama && b.nomor === -1)?.poin ?? 0) % 10,
         gabung: aku.nama in skor,
         skor: skor[aku.nama] ?? 0,
         sudah: baris.some((b) => b.nama === aku.nama && b.nomor === r.nomor),
@@ -149,7 +158,10 @@ export async function POST(request) {
       await db.from("game_jawab").delete().eq("ruang_id", r.id);
       await db.from("game_ruang").delete().eq("kelas", kelas);
     } else if (aksi === "gabung") {
-      await db.from("game_jawab").upsert({ ruang_id: r.id, nama: aku.nama, nomor: -1, poin: [0, 1, 2, 3, 4].includes(karakter) ? karakter : 0 });
+      const mulaiDari = r.nomor < 0 ? 0 : r.nomor + 1;
+      const poin = ([0, 1, 2, 3, 4].includes(karakter) ? karakter : 0) + 10 * mulaiDari;
+      // Gabung ulang diabaikan supaya hitungan awal tidak bisa direset.
+      await db.from("game_jawab").upsert({ ruang_id: r.id, nama: aku.nama, nomor: -1, poin }, { ignoreDuplicates: true });
     } else if (aksi === "jawab") {
       const soal = r.soal[r.nomor];
       const sisa = soal ? sisaWaktu(r) : 0;
