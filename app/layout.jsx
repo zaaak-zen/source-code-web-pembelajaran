@@ -26,8 +26,9 @@ export const metadata = {
   // mengandung spasi, jadi path di-encode dulu (browser pun menerima spasi
   // mentah, tetapi URL yang di-encode lebih aman untuk crawler & favicon).
   icons: educationConfig.school.logo
-    ? { icon: encodeURI(educationConfig.school.logo) }
+    ? { icon: encodeURI(educationConfig.school.logo), apple: "/ikon/apple-180.png" }
     : undefined,
+  appleWebApp: { capable: true, title: siteConfig.name },
 };
 
 export const viewport = {
