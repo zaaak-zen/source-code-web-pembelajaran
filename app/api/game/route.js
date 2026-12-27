@@ -110,10 +110,13 @@ export async function GET(request) {
       soal: soal && { pertanyaan: soal.pertanyaan, pilihan: soal.pilihan, jawaban: sisa && !direbut ? null : soal.jawaban },
       pemain,
       duel: { hp: hpTim, anggota, combo, penyerang: juara[r.nomor]?.nama ?? null },
+      // Baris bernomor -1 = daftar gabung. Kolom poin-nya dipakai menyimpan pilihan karakter.
+      daftar: baris.filter((b) => b.nomor === -1).map((b) => ({ nama: b.nama, karakter: b.poin })).sort((a, b) => a.nama.localeCompare(b.nama)),
       peringkat: Object.entries(skor).sort((a, b) => b[1] - a[1]).slice(0, 5),
       bos: { hp: Math.max(0, hpBos - benar), maks: hpBos, kelas: Math.max(0, hpKelas - salah), maksKelas: hpKelas },
       aku: aku.nama && {
         tim: tim(aku.nama),
+        karakter: baris.find((b) => b.nama === aku.nama && b.nomor === -1)?.poin ?? 0,
         gabung: aku.nama in skor,
         skor: skor[aku.nama] ?? 0,
         sudah: baris.some((b) => b.nama === aku.nama && b.nomor === r.nomor),
@@ -126,7 +129,7 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-  const { aksi, kelas, materi, mode, pilihan } = (await request.json().catch(() => null)) ?? {};
+  const { aksi, kelas, materi, mode, pilihan, karakter } = (await request.json().catch(() => null)) ?? {};
   const untukGuru = ["buat", "tutup"].includes(aksi);
   const aku = await siapa(kelas, untukGuru);
   if (!aku) return gagal("Tidak diizinkan.", 403);
@@ -146,7 +149,7 @@ export async function POST(request) {
       await db.from("game_jawab").delete().eq("ruang_id", r.id);
       await db.from("game_ruang").delete().eq("kelas", kelas);
     } else if (aksi === "gabung") {
-      await db.from("game_jawab").upsert({ ruang_id: r.id, nama: aku.nama, nomor: -1 });
+      await db.from("game_jawab").upsert({ ruang_id: r.id, nama: aku.nama, nomor: -1, poin: [0, 1, 2, 3, 4].includes(karakter) ? karakter : 0 });
     } else if (aksi === "jawab") {
       const soal = r.soal[r.nomor];
       const sisa = soal ? sisaWaktu(r) : 0;

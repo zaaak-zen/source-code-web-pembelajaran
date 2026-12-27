@@ -77,6 +77,14 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
     muat();
   }
 
+  // Bunyi "pop" setiap ada pemain baru di ruang tunggu.
+  const jumlahGabung = useRef(null);
+  useEffect(() => {
+    const kini = d?.daftar?.length ?? 0;
+    if (d?.ruang?.nomor < 0 && jumlahGabung.current !== null && kini > jumlahGabung.current) bunyi("pop");
+    jumlahGabung.current = kini;
+  }, [d?.daftar?.length]);
+
   const r = d?.ruang;
   const punyaku = r && milik?.kunci === `${r.id}-${r.nomor}` ? milik : null;
   const buat = (mode) => kirim("buat", { mode, materi: pilih });
@@ -148,6 +156,7 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
             const gerak = (i, serang = true) =>
               habis(i) ? "kalah" : aksi?.kena === i ? "kena" : aksi && serang ? (r.nomor % 2 ? "serang2" : "serang") : "idle";
             const maju = (i) => (aksi && aksi.kena !== i ? (i ? s.serangKiri : s.serang) : aksi ? s.kena : "");
+            const petarung = (sisi, asli) => (!guru && d.aku?.gabung && d.aku.tim === sisi ? TIM_BOS[d.aku.karakter] : { sprite: asli });
             const bersama = bos && rantai.current >= 3;
             const giliran = r.nomor % jumlah;
             return (
@@ -175,7 +184,7 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
                 <div className={s.lawan}>
                   {bos ? (
                     <div className={s.regu}>
-                      {TIM_BOS.slice(0, jumlah).map((f, i) => {
+                      {Array.from({ length: jumlah }, (_, i) => TIM_BOS[d.daftar[i]?.karakter] ?? TIM_BOS[i]).map((f, i) => {
                         const ikut = bersama || i === giliran;
                         return (
                           <div key={`${i}-${aksi?.k}`} className={ikut ? maju(0) : ""} style={{ left: `${(jumlah - 1 - i) * (60 / (jumlah - 1))}%`, zIndex: 9 - i }}>
@@ -185,10 +194,10 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
                       })}
                     </div>
                   ) : (
-                    <div key={`a${aksi?.k}`} className={maju(0)}><Aktor sprite="ronin" gerak={gerak(0)} /></div>
+                    <div key={`a${aksi?.k}`} className={maju(0)}><Aktor {...petarung(0, "ronin")} gerak={gerak(0)} /></div>
                   )}
                   <div key={`z${aksi?.k}`} className={`${maju(1)} ${bos ? s.raja : ""} ${bos && fase === 2 ? s.marah : ""} ${bos && fase === 3 ? s.amuk : ""}`}>
-                    {bos ? <Aktor sprite={BOS.sprite} warna={BOS.warna} arah={-1} gerak={gerak(1)} /> : <Aktor sprite="kenji" arah={-1} gerak={gerak(1)} />}
+                    {bos ? <Aktor sprite={BOS.sprite} warna={BOS.warna} arah={-1} gerak={gerak(1)} /> : <Aktor {...petarung(1, "kenji")} arah={-1} gerak={gerak(1)} />}
                   </div>
                   {bersama && aksi?.kena === 1 && <b key={aksi.k} className={s.serentak}>TEAM ATTACK!</b>}
                   {aksi && (
@@ -214,7 +223,34 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
             <p className={s.hasil}>{d.mulaiDalam ? `Mulai dalam ${d.mulaiDalam} detik` : "Menunggu pemain…"}</p>
           )}
 
-          {!guru && !d.aku?.gabung && !tamat && (
+          {r.nomor < 0 && !guru && (
+            <div className={s.tengah}>
+              <p>Pilih karaktermu (sekaligus ikut main):</p>
+              <div className={s.karakter}>
+                {TIM_BOS.map((f, i) => (
+                  <button key={i} type="button" aria-label={`Karakter ${i + 1}`} aria-pressed={Boolean(d.aku?.gabung) && d.aku.karakter === i} onClick={() => kirim("gabung", { karakter: i })}>
+                    <span className={s.wajah}><Aktor sprite={f.sprite} warna={f.warna} /></span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {r.nomor < 0 && (
+            <ul className={s.daftar} aria-label="Pemain yang sudah gabung">
+              {d.daftar.map((p) => {
+                const f = TIM_BOS[p.karakter] ?? TIM_BOS[0];
+                return (
+                  <li key={p.nama}>
+                    <span className={s.wajah}><Aktor sprite={f.sprite} warna={f.warna} /></span>
+                    {p.nama}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {r.nomor >= 0 && !guru && !d.aku?.gabung && !tamat && (
             <button className={s.tombol} onClick={() => kirim("gabung")}>Ikut main</button>
           )}
 
