@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Aktor from "./Sprite";
 import { TIM_BOS, BOS } from "@/config/petarung";
 import s from "./Game.module.css";
-import { aktifkanSuara, aturBisu, bunyi } from "@/lib/game/suara";
+import { aktifkanSuara, bunyi } from "@/lib/game/suara";
 
 const HURUF = ["A", "B", "C", "D"];
 
@@ -64,8 +64,6 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
     return () => clearTimeout(t);
   }, [aksi]);
 
-  const [senyap, setSenyap] = useState(false);
-
   async function kirim(aksi, lain) {
     const res = await fetch("/api/game", {
       method: "POST",
@@ -115,9 +113,6 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
 
   return (
     <div className={s.arena} onPointerDown={aktifkanSuara}>
-      <button type="button" onClick={() => { aturBisu(!senyap); setSenyap(!senyap); }}>
-        {senyap ? "🔇 Suara mati" : "🔊 Suara nyala"}
-      </button>
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" />
       {pesan && <p role="alert">{pesan}</p>}
       {!d && !pesan && <p>Memuat…</p>}
