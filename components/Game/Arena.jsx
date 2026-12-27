@@ -98,8 +98,8 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
               {materi.map((m) => <option key={m.slug} value={m.slug}>{m.judul}</option>)}
             </select>
           </label>
-          <button className={s.tombol} onClick={() => buat("duel")}>Buat Kuis Duel</button>
-          <button className={s.tombol} onClick={() => buat("bos")}>Buat Bos Kuis</button>
+          <button className={s.tombol} onClick={() => buat("duel")}>Buka Kuis Duel</button>
+          <button className={s.tombol} onClick={() => buat("bos")}>Buka Bos Kuis</button>
         </div>
       )}
       {!guru && d && !r && <p className={s.tengah}>Menunggu guru membuka arena…</p>}
@@ -178,6 +178,10 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
             );
           })()}
 
+          {r.nomor < 0 && (
+            <p className={s.hasil}>{d.mulaiDalam ? `Mulai dalam ${d.mulaiDalam} detik` : "Menunggu pemain…"}</p>
+          )}
+
           {!guru && !d.aku?.gabung && !tamat && (
             <button className={s.tombol} onClick={() => kirim("gabung")}>Ikut main</button>
           )}
@@ -219,11 +223,6 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
 
           {guru && (
             <div className={s.tengah}>
-              {!tamat && (
-                <button className={s.tombol} onClick={() => kirim("lanjut")}>
-                  {r.nomor < 0 ? "Mulai" : "Soal berikutnya"}
-                </button>
-              )}
               <button onClick={() => kirim("tutup")}>Tutup arena</button>
             </div>
           )}
