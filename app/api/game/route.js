@@ -61,6 +61,17 @@ async function buatRuang(db, kelas, mode, materi) {
   return true;
 }
 
+// Satpam: satu siswa hanya boleh ikut satu game yang masih berjalan.
+// Game dianggap selesai bila sudah tamat, atau tidak dibuka siapa pun selama 1 menit.
+async function sibukDiModeLain(db, kelas, mode, nama) {
+  const lain = await ambilRuang(db, kelas, mode === "bos" ? "duel" : "bos");
+  if (!lain?.mulai_pada || lain.nomor >= lain.soal.length || Date.now() - Date.parse(lain.mulai_pada) > 60000) return false;
+  const { data, error } = await db.from("game_jawab").select("nama").eq("ruang_id", lain.id).eq("nama", nama).eq("nomor", -1);
+  if (error) throw error;
+  return Boolean(data?.length);
+}
+const PESAN_SIBUK = "Kamu masih ikut game di mode sebelah. Selesaikan dulu, ya.";
+
 export async function GET(request) {
   const q = new URL(request.url).searchParams;
   const kelas = q.get("kelas");
@@ -155,6 +166,12 @@ export async function GET(request) {
       combo = t ? [0, combo[1] + 1] : [combo[0] + 1, 0];
     }
 
+    // Tamat lebih awal (nyawa habis): hentikan soal supaya pemain bebas pindah mode.
+    const tamatAwal = duel ? hpTim.includes(0) : hpBos - benar <= 0 || hpKelas - salah <= 0;
+    if (tamatAwal && berjalan && !sisaWaktu(r) && r.mulai_pada) {
+      await db.from("game_ruang").update({ mulai_pada: null }).eq("id", r.id);
+    }
+
     return json({
       ruang: { id: r.id, mode: r.mode, nomor: r.nomor, jumlah: r.soal.length, selesai },
       mulaiDalam: r.nomor < 0 && baris.length ? Math.max(0, Math.ceil(TUNGGU - (Date.now() - Date.parse(r.mulai_pada)) / 1000)) : 0,
@@ -199,6 +216,7 @@ export async function POST(request) {
     const r = await ambilRuang(db, kelas, mode);
     if (!r) return gagal("Belum ada ruang game.");
     if (aksi === "ulang") {
+      if (await sibukDiModeLain(db, kelas, mode, aku.nama)) return gagal(PESAN_SIBUK);
       const { data: awal } = await db.from("game_jawab").select("nama,poin").eq("ruang_id", r.id).eq("nomor", -1);
       if (!awal?.some((p) => p.nama === aku.nama)) return gagal("Kamu tidak ikut permainan ini.");
       await db.from("game_jawab").upsert({ ruang_id: r.id, nama: aku.nama, nomor: -2 }, { ignoreDuplicates: true });
@@ -214,6 +232,7 @@ export async function POST(request) {
         }
       }
     } else if (aksi === "gabung") {
+      if (await sibukDiModeLain(db, kelas, mode, aku.nama)) return gagal(PESAN_SIBUK);
       const mulaiDari = r.nomor < 0 ? 0 : r.nomor + 1;
       const poin = ([0, 1, 2, 3, 4].includes(karakter) ? karakter : 0) + 10 * mulaiDari;
       // Hitungan mundur dimulai saat pemain pertama gabung.

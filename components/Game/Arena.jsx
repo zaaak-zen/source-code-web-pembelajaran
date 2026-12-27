@@ -27,6 +27,13 @@ export default function Arena(props) {
 function Ruang({ kelas, guru = false, materi = [], mode, setMode }) {
   const [d, setD] = useState(null);
   const [pesan, setPesan] = useState("");
+  // Penolakan dari server ditahan 5 detik supaya sempat terbaca.
+  const [tolak, setTolak] = useState("");
+  useEffect(() => {
+    if (!tolak) return;
+    const t = setTimeout(() => setTolak(""), 5000);
+    return () => clearTimeout(t);
+  }, [tolak]);
   const [pilih, setPilih] = useState(materi[0]?.slug ?? "");
 
   const muat = useCallback(async () => {
@@ -82,7 +89,7 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode }) {
       body: JSON.stringify({ aksi, kelas, mode, ...lain }),
     });
     const hasil = await res.json();
-    if (!res.ok) setPesan(hasil.error);
+    if (!res.ok) setTolak(hasil.error);
     else if (aksi === "jawab") setMilik({ kunci: `${d.ruang.id}-${d.ruang.nomor}`, i: lain.pilihan, benar: hasil.benar });
     if (res.ok && aksi === "jawab") bunyi(hasil.benar ? "benar" : "salah");
     muat();
@@ -162,6 +169,7 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode }) {
       {!guru && <a className={s.keluar} href={`/smk/${kelas}`}>← Keluar</a>}
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" />
       {pesan && <p role="alert">{pesan}</p>}
+      {tolak && <p role="alert" className={s.tengah}>{tolak}</p>}
       {!d && !pesan && <p>Memuat…</p>}
 
       <div className={s.menu}>
