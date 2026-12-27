@@ -186,20 +186,23 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode, kode, setKode 
     if (d?.soal && d.sisa > 0 && d.sisa <= 5) bunyi("detik");
   }, [d?.sisa]);
 
+  // Selama pemain mengerjakan soal, semua tombol keluar disembunyikan.
+  const sedangMain = !guru && d?.aku?.gabung && r?.nomor >= 0 && !tamat;
+
   return (
     <div className={`${s.arena} ${!guru || r ? s.penuh : ""}`} onPointerDown={aktifkanSuara}>
-      {!guru && <a className={s.keluar} href={`/smk/${kelas}`}>← Keluar</a>}
+      {!guru && !sedangMain && <a className={s.keluar} href={`/smk/${kelas}`}>← Keluar</a>}
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" />
       {pesan && <p role="alert">{pesan}</p>}
       {tolak && <p role="alert" className={s.tengah}>{tolak}</p>}
       {!d && !pesan && <p>Memuat…</p>}
 
-      <div className={s.menu}>
+      {!sedangMain && <div className={s.menu}>
         {[["duel", "Kuis Duel"], ["bos", "Bos Kuis"]].map(([m, nama]) => (
           <button key={m} type="button" className={s.tombol} aria-pressed={mode === m} onClick={() => setMode(m)}>{nama}</button>
         ))}
-      </div>
-      {!guru && (
+      </div>}
+      {!guru && !sedangMain && (
         <div className={s.menu}>
           {kode ? (
             <>
