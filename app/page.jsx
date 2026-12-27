@@ -53,7 +53,7 @@ const creatorGroup = {
       lagu: "/tim/rivana/lagu.mp3",
       laguJudul: "To the bone — Pamungkas",
       pesanProfile: [
-        "Bukan aku orangnya ya ra?",
+        "Makan gak sampe ke tulang tulangnya, tapi kalo sama dia gua mau sama tulang tulangnya",
       ].join("\n"),
       tandaTangan: "Garut, 2 November 2026",
     },

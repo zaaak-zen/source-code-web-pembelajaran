@@ -51,8 +51,11 @@ const MAKS_TOTAL_KARAKTER = 2400;
  */
 const MAKS_PANJANG_JAWABAN_LAMA = 320;
 
-/** Batas token keluaran. Cukup untuk jawaban singkat, tidak untuk esai. */
-const MAKS_TOKEN_JAWABAN = 320;
+/**
+ * Batas token keluaran. Model yang "berpikir dulu" ikut memakai jatah ini,
+ * jadi harus longgar; panjang jawaban dibatasi oleh instruksi.
+ */
+const MAKS_TOKEN_JAWABAN = 2000;
 
 /*
  * Batas panjang ringkasan materi yang dikirim sebagai konteks.
@@ -257,27 +260,15 @@ function ambilTeksJawaban(pesan) {
 }
 
 /**
- * Merapikan jawaban yang terpotong batas token.
- *
- * Dengan MAKS_TOKEN_JAWABAN yang kecil, jawaban bisa berhenti di tengah
- * kalimat. Kalimat terakhir yang tidak selesai dibuang supaya siswa tidak
- * membaca potongan yang menggantung, dan tidak ada kesan jawabannya rusak.
- * Jawaban yang selesai (finish_reason bukan "length") tidak diubah.
+ * Hanya ambil isi <jawaban>...</jawaban>, supaya "pikiran" model tidak ikut
+ * tampil ke siswa. Null bila tidak ada jawaban utuh.
  */
-function rapikanJawaban(teks, terpotong) {
-  if (!terpotong) return teks;
+function ambilJawabanAkhir(teks) {
+  const cocok = [...teks.matchAll(/<jawaban>([\s\S]*?)<\/jawaban>/gi)]
+    .map((hasil) => hasil[1].trim())
+    .filter((isi) => isi.length > 15);
 
-  const batas = Math.max(
-    teks.lastIndexOf(". "),
-    teks.lastIndexOf("! "),
-    teks.lastIndexOf("? "),
-    teks.lastIndexOf(".\n")
-  );
-
-  // Tidak ada kalimat utuh: biarkan apa adanya daripada mengembalikan kosong.
-  if (batas < 40) return teks;
-
-  return teks.slice(0, batas + 1).trim();
+  return cocok.pop() ?? null;
 }
 
 // Ubah riwayat dari client menjadi format messages, dengan batas ukuran.
@@ -399,7 +390,9 @@ Aturan panjang dan bentuk:
 - Jangan mengulang pertanyaan siswa dan jangan menutup dengan tawaran bantuan.
 
 Aturan privasi:
-- Jangan meminta atau menyimpan data pribadi siswa.`;
+- Jangan meminta atau menyimpan data pribadi siswa.
+
+Format keluaran (wajib): tulis jawaban untuk siswa di antara <jawaban> dan </jawaban>. Jangan menulis proses berpikir di dalamnya.`;
 
   try {
     const jawabanAi = await fetch(
@@ -438,8 +431,12 @@ Aturan privasi:
       return respons({ error: "Jawaban gagal disusun. Coba lagi." }, 502);
     }
 
-    // "length" berarti model berhenti karena kehabisan token, bukan selesai.
-    const teks = rapikanJawaban(mentah, pilihan?.finish_reason === "length");
+    const teks = ambilJawabanAkhir(mentah);
+
+    if (!teks) {
+      console.error(`Tanya AI: tanpa jawaban utuh (${pilihan?.finish_reason}).`);
+      return respons({ error: "Jawaban gagal disusun. Coba lagi." }, 502);
+    }
 
     return respons({ jawaban: teks });
   } catch (error) {
