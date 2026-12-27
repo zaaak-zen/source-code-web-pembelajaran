@@ -42,6 +42,8 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
     return () => clearInterval(t);
   }, [muat]);
 
+  // Langkah gabung: "Ikut main" → pilih karakter → menunggu. Disimpan per ruang.
+  const [ikut, setIkut] = useState(null);
   const [aksi, setAksi] = useState(null);
   const [milik, setMilik] = useState(null);
   const lama = useRef(null);
@@ -223,17 +225,27 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
             <p className={s.hasil}>{d.mulaiDalam ? `Mulai dalam ${d.mulaiDalam} detik` : "Menunggu pemain…"}</p>
           )}
 
-          {r.nomor < 0 && !guru && (
+          {!guru && !tamat && !d.aku?.gabung && ikut !== r.id && (
             <div className={s.tengah}>
-              <p>Pilih karaktermu (sekaligus ikut main):</p>
+              <button type="button" className={s.tombol} onClick={() => setIkut(r.id)}>Ikut main</button>
+            </div>
+          )}
+
+          {!guru && !tamat && !d.aku?.gabung && ikut === r.id && (
+            <div className={s.tengah}>
+              <p>Pilih karaktermu:</p>
               <div className={s.karakter}>
                 {TIM_BOS.map((f, i) => (
-                  <button key={i} type="button" aria-label={`Karakter ${i + 1}`} aria-pressed={Boolean(d.aku?.gabung) && d.aku.karakter === i} onClick={() => kirim("gabung", { karakter: i })}>
+                  <button key={i} type="button" aria-label={`Karakter ${i + 1}`} onClick={() => kirim("gabung", { karakter: i })}>
                     <span className={s.wajah}><Aktor sprite={f.sprite} warna={f.warna} /></span>
                   </button>
                 ))}
               </div>
             </div>
+          )}
+
+          {r.nomor < 0 && !guru && d.aku?.gabung && (
+            <p className={s.tengah}>Kamu sudah gabung. Menunggu permainan dimulai…</p>
           )}
 
           {r.nomor < 0 && (
@@ -248,10 +260,6 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
                 );
               })}
             </ul>
-          )}
-
-          {r.nomor >= 0 && !guru && !d.aku?.gabung && !tamat && (
-            <button className={s.tombol} onClick={() => kirim("gabung")}>Ikut main</button>
           )}
 
           {!tamat && d.soal && (
