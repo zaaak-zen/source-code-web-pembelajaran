@@ -132,3 +132,8 @@
 .lawan>.raja{--u:clamp(200px,48vw,420px)}
 .lawan>.raja.amuk{filter:drop-shadow(0 0 20px #ff2d2d) saturate(1.4) brightness(1.15)}
 .wajah .aktor[data-sprite="iblis"]{--u:64px;margin:-8px 0 0 -16px}
+
+/* Arena memenuhi satu layar */
+.arena.penuh{position:fixed;inset:0;z-index:1000;overflow-y:auto;border-radius:0}
+.penuh>*{max-width:960px;margin-left:auto;margin-right:auto}
+.keluar{display:block;color:#ffd23f}

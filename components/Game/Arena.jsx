@@ -90,6 +90,8 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
   // Suara serangan mengikuti gerakan karakter.
   useEffect(() => {
     if (!aksi) return;
+    // Di Bos Kuis, kena === 0 berarti bos yang menyerang kelas.
+    if (r?.mode === "bos" && aksi.kena === 0) return void bunyi("bosSerang");
     bunyi(r?.nomor % 2 ? "serang2" : "serang");
     bunyi("kena");
     if (r?.mode === "bos" && rantai.current >= 3 && aksi.kena === 1) bunyi("serentak");
@@ -112,7 +114,8 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
   }, [d?.sisa]);
 
   return (
-    <div className={s.arena} onPointerDown={aktifkanSuara}>
+    <div className={`${s.arena} ${!guru || r ? s.penuh : ""}`} onPointerDown={aktifkanSuara}>
+      {!guru && <a className={s.keluar} href={`/smk/${kelas}`}>← Keluar</a>}
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" />
       {pesan && <p role="alert">{pesan}</p>}
       {!d && !pesan && <p>Memuat…</p>}
