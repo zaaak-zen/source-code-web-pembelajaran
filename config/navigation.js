@@ -54,6 +54,11 @@ const navigationConfig = {
       ],
     },
     {
+      label: "Editor Kode",
+      href: "/editor",
+      children: [],
+    },
+    {
       label: "Dashboard Guru",
       href: "/guru",
       children: [],

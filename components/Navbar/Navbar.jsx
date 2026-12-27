@@ -26,6 +26,7 @@ import {
   IconX,
   IconArrowRight,
 } from "@/components/Icons/Icons";
+import TombolTema from "./TombolTema";
 import navigationConfig from "@/config/navigation";
 import siteConfig from "@/config/site";
 import educationConfig from "@/config/education";
@@ -204,6 +205,7 @@ export default function Navbar() {
         </nav>
 
         <div className={styles.actions}>
+          <TombolTema />
           <Link className={styles.cta} href={tujuanAkun}>
             {labelAkun}
             <IconArrowRight size={16} />

@@ -2996,3 +2996,40 @@ a {
     transition-duration: 700ms !important;
   }
 }
+
+/* Mode gelap ------------------------------------------------------------- */
+:root[data-theme="gelap"] {
+  color-scheme: dark;
+  --color-background: #171512;
+  --color-surface: #211e19;
+  --color-surface-muted: #2a2620;
+  --color-surface-sunken: #322d26;
+  --color-border: #423c33;
+  --color-border-strong: #6b6457;
+  --color-text: #f4f0e6;
+  --color-text-muted: #cdc5b6;
+  --color-text-soft: #a9a193;
+  --color-primary: #f4f0e6;
+  --color-primary-hover: #d8d1c3;
+  --color-primary-soft: #322d26;
+  --color-secondary: #6fae8e;
+  --color-accent: #c25a33;
+  --color-accent-hover: #d8734b;
+  --color-accent-soft: #3a2419;
+  --color-accent-text: #f0a585;
+  --color-success: #458565;
+  --color-success-soft: #1d2f25;
+  --color-warning: #d6a84a;
+  --color-warning-soft: #352a14;
+  --color-danger: #c05555;
+  --color-danger-soft: #371e1e;
+  --color-info: #86adcf;
+  --color-info-soft: #1b2a38;
+}
+
+/* Bagian yang memang berlatar gelap tetap gelap. */
+:root[data-theme="gelap"] .ctaBand,
+:root[data-theme="gelap"] .materiKode {
+  --color-text: #0d0c0a;
+  --color-background: #f4f0e6;
+}

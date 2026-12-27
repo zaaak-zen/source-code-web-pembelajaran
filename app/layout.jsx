@@ -38,8 +38,15 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang={siteConfig.language}>
+    <html lang={siteConfig.language} suppressHydrationWarning>
       <head>
+        {/* Pasang tema sebelum halaman digambar, supaya tidak berkedip. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{document.documentElement.dataset.theme=localStorage.getItem("tema")||"terang"}catch(e){}',
+          }}
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
