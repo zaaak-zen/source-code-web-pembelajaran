@@ -137,3 +137,9 @@
 .arena.penuh{position:fixed;inset:0;z-index:1000;overflow-y:auto;border-radius:0}
 .penuh>*{max-width:960px;margin-left:auto;margin-right:auto}
 .keluar{display:block;color:#ffd23f}
+
+/* Bos iblis (chierit). Gambarnya punya ruang kosong di atas, jadi kotaknya dibuat lebih besar. */
+.lawan>.raja{--u:clamp(460px,130vw,720px);align-self:flex-end}
+.lawan>.raja .aktor{margin-top:calc(var(--u) * -.4)}
+.wajah .aktor[data-sprite="demon"]{--u:140px;margin:-98px 0 0 -48px}
+.arena small,.arena small a{color:#cfc8ff;font-size:8px}

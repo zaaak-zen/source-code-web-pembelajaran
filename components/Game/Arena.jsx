@@ -201,6 +201,9 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
                     {tamat ? "K.O.!" : r.nomor < 0 ? (bos ? "BOS MUNCUL!" : "SIAP?") : `RONDE ${r.nomor + 1}`}
                   </b>
                 </div>
+                {bos && (
+                  <small>Bos: <a href="https://chierit.itch.io/boss-demon-slime">chierit</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (disesuaikan)</small>
+                )}
                 {!bos && d.duel.penyerang && <p>{d.duel.penyerang} merebut soal!</p>}
                 {!guru && !bos && d.aku?.gabung && <p>Kamu TIM {d.aku.tim ? "BIRU" : "MERAH"}</p>}
               </div>
