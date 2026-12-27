@@ -21,10 +21,13 @@ function Nyawa({ label, isi, maks, wajah }) {
 // Duel dan Bos punya ruang sendiri, jadi bisa berjalan bersamaan.
 export default function Arena(props) {
   const [mode, setMode] = useState("duel");
-  return <Ruang key={mode} {...props} mode={mode} setMode={setMode} />;
+  const [kode, setKode] = useState("");
+  const ganti = (m) => { setKode(""); setMode(m); };
+  return <Ruang key={mode + kode} {...props} mode={mode} setMode={ganti} kode={kode} setKode={setKode} />;
 }
 
-function Ruang({ kelas, guru = false, materi = [], mode, setMode }) {
+function Ruang({ kelas, guru = false, materi = [], mode, setMode, kode, setKode }) {
+  const [isian, setIsian] = useState("");
   const [d, setD] = useState(null);
   const [pesan, setPesan] = useState("");
   // Penolakan dari server ditahan 5 detik supaya sempat terbaca.
@@ -38,7 +41,7 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode }) {
 
   const muat = useCallback(async () => {
     try {
-      const res = await fetch(`/api/game?kelas=${kelas}&mode=${mode}${guru ? "&guru=1" : ""}`, { cache: "no-store" });
+      const res = await fetch(`/api/game?kelas=${kelas}&mode=${mode}&kode=${kode}${guru ? "&guru=1" : ""}`, { cache: "no-store" });
       const data = await res.json();
       if (!res.ok) {
         setD(null);
@@ -49,7 +52,7 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode }) {
     } catch {
       setPesan("Koneksi terputus, mencoba lagi…");
     }
-  }, [kelas, guru, mode]);
+  }, [kelas, guru, mode, kode]);
 
   // Layar diperbarui sendiri setiap 1,5 detik.
   useEffect(() => {
@@ -86,13 +89,22 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode }) {
     const res = await fetch("/api/game", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ aksi, kelas, mode, ...lain }),
+      body: JSON.stringify({ aksi, kelas, mode, kode, ...lain }),
     });
     const hasil = await res.json();
     if (!res.ok) setTolak(hasil.error);
     else if (aksi === "jawab") setMilik({ kunci: `${d.ruang.id}-${d.ruang.nomor}`, i: lain.pilihan, benar: hasil.benar });
     if (res.ok && aksi === "jawab") bunyi(hasil.benar ? "benar" : "salah");
     muat();
+    return res.ok ? hasil : null;
+  }
+
+  async function buatRoom() {
+    const hasil = await kirim("room");
+    if (hasil) setKode(hasil.kode);
+  }
+  async function joinRoom() {
+    if (await kirim("cek", { kode: isian })) setKode(isian);
   }
 
   // Bunyi "pop" setiap ada pemain baru di ruang tunggu.
@@ -177,7 +189,30 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode }) {
           <button key={m} type="button" className={s.tombol} aria-pressed={mode === m} onClick={() => setMode(m)}>{nama}</button>
         ))}
       </div>
-      {d && !r && <p className={s.tengah}>Belum ada soal kuis untuk kelas ini.</p>}
+      {!guru && (
+        <div className={s.menu}>
+          {kode ? (
+            <>
+              <b>Kode room: {kode}</b>
+              <button type="button" className={s.tombol} onClick={() => setKode("")}>Keluar room</button>
+            </>
+          ) : (
+            <>
+              <button type="button" className={s.tombol} onClick={buatRoom}>Buat room</button>
+              <input aria-label="Kode room" placeholder="KODE" size={6} maxLength={4} value={isian} onChange={(e) => setIsian(e.target.value.toUpperCase())} />
+              <button type="button" className={s.tombol} disabled={isian.length !== 4} onClick={joinRoom}>Join</button>
+            </>
+          )}
+        </div>
+      )}
+      {d && !r && <p className={s.tengah}>{kode ? "Room ini sudah ditutup." : "Belum ada soal kuis untuk kelas ini."}</p>}
+
+      {d?.peringkatKelas?.length > 0 && (r?.nomor < 0 || tamat) && (
+        <div className={s.tengah}>
+          <h3>Peringkat Kelas</h3>
+          {d.peringkatKelas.map(([nama, skor], i) => <p key={nama}>{i + 1}. {nama} · {skor}</p>)}
+        </div>
+      )}
 
       {r && (
         <>

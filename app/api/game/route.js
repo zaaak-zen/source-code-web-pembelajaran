@@ -24,8 +24,9 @@ async function siapa(kelas, guru) {
 const sisaWaktu = (r) =>
   Math.max(0, DETIK - (Date.now() - Date.parse(r.mulai_pada)) / 1000);
 
-async function ambilRuang(db, kelas, mode) {
-  const { data, error } = await db.from("game_ruang").select("*").eq("kelas", kelas).eq("mode", mode).maybeSingle();
+// kode "" = ruang umum (milik guru). Ruang buatan siswa punya kode 4 huruf.
+async function ambilRuang(db, kelas, mode, kode = "") {
+  const { data, error } = await db.from("game_ruang").select("*").eq("kelas", kelas).eq("mode", mode).eq("kode", kode).maybeSingle();
   if (error) throw error;
   return data;
 }
@@ -37,9 +38,10 @@ async function adaTokenKelas(db, kelas) {
   return Boolean(data?.token);
 }
 
-async function hapusRuang(db, kelas, mode) {
+async function hapusRuang(db, kelas, mode, kode) {
   let cari = db.from("game_ruang").select("id").eq("kelas", kelas);
   if (mode) cari = cari.eq("mode", mode);
+  if (kode !== undefined) cari = cari.eq("kode", kode);
   const { data } = await cari;
   for (const { id } of data ?? []) {
     await db.from("game_jawab").delete().eq("ruang_id", id);
@@ -48,14 +50,14 @@ async function hapusRuang(db, kelas, mode) {
 }
 
 // Tanpa materi pilihan, diambil acak dari materi kelas yang punya soal.
-async function buatRuang(db, kelas, mode, materi) {
+async function buatRuang(db, kelas, mode, materi, kode = "") {
   if (!materi) {
     const daftar = [...((await ambilPetaBank()) ?? new Map()).keys()].filter((k) => k.startsWith(`${kelas}|`));
     materi = daftar[Math.floor(Math.random() * daftar.length)]?.split("|")[1];
   }
   const bank = materi && (await ambilBank(kelas, materi));
   if (!bank) return false;
-  const { error } = await db.from("game_ruang").insert({ kelas, mode, soal: acakSoal(bank), mulai_pada: new Date().toISOString() });
+  const { error } = await db.from("game_ruang").insert({ kelas, mode, kode, soal: acakSoal(bank), mulai_pada: new Date().toISOString() });
   // 23505 = sudah dibuat permintaan lain pada saat yang sama.
   if (error && error.code !== "23505") throw error;
   return true;
@@ -63,14 +65,26 @@ async function buatRuang(db, kelas, mode, materi) {
 
 // Satpam: satu siswa hanya boleh ikut satu game yang masih berjalan.
 // Game dianggap selesai bila sudah tamat, atau tidak dibuka siapa pun selama 1 menit.
-async function sibukDiModeLain(db, kelas, mode, nama) {
-  const lain = await ambilRuang(db, kelas, mode === "bos" ? "duel" : "bos");
-  if (!lain?.mulai_pada || lain.nomor >= lain.soal.length || Date.now() - Date.parse(lain.mulai_pada) > 60000) return false;
-  const { data, error } = await db.from("game_jawab").select("nama").eq("ruang_id", lain.id).eq("nama", nama).eq("nomor", -1);
+async function sibukDiRuangLain(db, kelas, idIni, nama) {
+  const { data: semua, error } = await db.from("game_ruang").select("*").eq("kelas", kelas);
   if (error) throw error;
-  return Boolean(data?.length);
+  for (const lain of semua ?? []) {
+    if (lain.id === idIni || !lain.mulai_pada || lain.nomor >= lain.soal.length || Date.now() - Date.parse(lain.mulai_pada) > 60000) continue;
+    const { data } = await db.from("game_jawab").select("nama").eq("ruang_id", lain.id).eq("nama", nama).eq("nomor", -1);
+    if (data?.length) return true;
+  }
+  return false;
 }
-const PESAN_SIBUK = "Kamu masih ikut game di mode sebelah. Selesaikan dulu, ya.";
+
+// Peringkat kelas: total poin dari semua game yang sudah tamat.
+async function peringkatKelas(db, kelas) {
+  const { data, error } = await db.from("game_skor").select("nama,skor").eq("kelas", kelas).limit(5000);
+  if (error) return [];
+  const total = {};
+  for (const b of data) total[b.nama] = (total[b.nama] ?? 0) + b.skor;
+  return Object.entries(total).sort((a, b) => b[1] - a[1]).slice(0, 10);
+}
+const PESAN_SIBUK = "Kamu masih ikut game di ruang lain. Selesaikan dulu, ya.";
 
 export async function GET(request) {
   const q = new URL(request.url).searchParams;
@@ -89,9 +103,10 @@ export async function GET(request) {
   const aku = await siapa(kelas, q.get("guru") === "1");
   if (!aku) return gagal("Kamu belum masuk atau belum absen.", 403);
   const db = createSupabaseServerClient();
+  const kode = (q.get("kode") ?? "").toUpperCase();
   try {
-    let r = await ambilRuang(db, kelas, mode);
-    if (!r && (await buatRuang(db, kelas, mode))) r = await ambilRuang(db, kelas, mode);
+    let r = await ambilRuang(db, kelas, mode, kode);
+    if (!r && !kode && (await buatRuang(db, kelas, mode))) r = await ambilRuang(db, kelas, mode);
     if (!r) return json({ ruang: null });
     const { data: baris, error } = await db.from("game_jawab").select("nama,nomor,benar,poin").eq("ruang_id", r.id);
     if (error) throw error;
@@ -113,7 +128,7 @@ export async function GET(request) {
         // Syarat nomor lama mencegah soal terlompat bila banyak HP meminta bersamaan.
         const { error: galat } = await db.from("game_ruang").update({ nomor: r.nomor + 1, mulai_pada: mulai }).eq("id", r.id).eq("nomor", r.nomor);
         if (galat) throw galat;
-        Object.assign(r, await ambilRuang(db, kelas, mode));
+        Object.assign(r, await ambilRuang(db, kelas, mode, kode));
       }
     }
 
@@ -172,7 +187,13 @@ export async function GET(request) {
       await db.from("game_ruang").update({ mulai_pada: null }).eq("id", r.id);
     }
 
+    // Skor dicatat sekali per game (kunci: ruang + nama).
+    if ((selesai || (tamatAwal && !sisa)) && pemain) {
+      await db.from("game_skor").upsert(Object.entries(skor).map(([nama, s]) => ({ ruang_id: r.id, kelas, nama, skor: s })), { ignoreDuplicates: true });
+    }
+
     return json({
+      peringkatKelas: await peringkatKelas(db, kelas),
       ruang: { id: r.id, mode: r.mode, nomor: r.nomor, jumlah: r.soal.length, selesai },
       mulaiDalam: r.nomor < 0 && baris.length ? Math.max(0, Math.ceil(TUNGGU - (Date.now() - Date.parse(r.mulai_pada)) / 1000)) : 0,
       sisa: direbut ? 0 : Math.ceil(sisa),
@@ -200,8 +221,9 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-  const { aksi, kelas, materi, mode: jenis, pilihan, karakter } = (await request.json().catch(() => null)) ?? {};
+  const { aksi, kelas, materi, mode: jenis, pilihan, karakter, kode: isian } = (await request.json().catch(() => null)) ?? {};
   const mode = jenis === "bos" ? "bos" : "duel";
+  const kode = String(isian ?? "").toUpperCase();
   const untukGuru = aksi === "buat";
   const aku = await siapa(kelas, untukGuru);
   if (!aku) return gagal("Tidak diizinkan.", 403);
@@ -209,14 +231,24 @@ export async function POST(request) {
   try {
     if (!(await adaTokenKelas(db, kelas))) return gagal("Token kelas belum dibuat atau sudah dicabut.", 403);
     if (aksi === "buat") {
-      await hapusRuang(db, kelas, mode);
+      await hapusRuang(db, kelas, mode, "");
       if (!(await buatRuang(db, kelas, mode, materi))) return gagal("Materi ini belum punya soal kuis.");
       return json({ ok: true });
     }
-    const r = await ambilRuang(db, kelas, mode);
-    if (!r) return gagal("Belum ada ruang game.");
+    if (aksi === "room") {
+      // Bersihkan room lama (lebih dari 1 jam) sebelum membuat yang baru.
+      const { data: lama } = await db.from("game_ruang").select("kode").eq("kelas", kelas).neq("kode", "").lt("mulai_pada", new Date(Date.now() - 3600000).toISOString());
+      for (const x of lama ?? []) await hapusRuang(db, kelas, undefined, x.kode);
+      const huruf = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+      const baru = Array.from({ length: 4 }, () => huruf[Math.floor(Math.random() * huruf.length)]).join("");
+      if (!(await buatRuang(db, kelas, mode, undefined, baru))) return gagal("Belum ada soal kuis.");
+      return json({ kode: baru });
+    }
+    const r = await ambilRuang(db, kelas, mode, kode);
+    if (!r) return gagal(kode ? "Room tidak ditemukan. Cek kode dan mode game-nya." : "Belum ada ruang game.");
+    if (aksi === "cek") return json({ ok: true });
     if (aksi === "ulang") {
-      if (await sibukDiModeLain(db, kelas, mode, aku.nama)) return gagal(PESAN_SIBUK);
+      if (await sibukDiRuangLain(db, kelas, r.id, aku.nama)) return gagal(PESAN_SIBUK);
       const { data: awal } = await db.from("game_jawab").select("nama,poin").eq("ruang_id", r.id).eq("nomor", -1);
       if (!awal?.some((p) => p.nama === aku.nama)) return gagal("Kamu tidak ikut permainan ini.");
       await db.from("game_jawab").upsert({ ruang_id: r.id, nama: aku.nama, nomor: -2 }, { ignoreDuplicates: true });
@@ -232,7 +264,7 @@ export async function POST(request) {
         }
       }
     } else if (aksi === "gabung") {
-      if (await sibukDiModeLain(db, kelas, mode, aku.nama)) return gagal(PESAN_SIBUK);
+      if (await sibukDiRuangLain(db, kelas, r.id, aku.nama)) return gagal(PESAN_SIBUK);
       const mulaiDari = r.nomor < 0 ? 0 : r.nomor + 1;
       const poin = ([0, 1, 2, 3, 4].includes(karakter) ? karakter : 0) + 10 * mulaiDari;
       // Hitungan mundur dimulai saat pemain pertama gabung.
