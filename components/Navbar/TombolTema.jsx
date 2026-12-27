@@ -4,10 +4,25 @@ import styles from "./TombolTema.module.css";
 
 /* Ganti terang/gelap. Pilihan diingat di perangkat ini. */
 export default function TombolTema() {
-  function ganti() {
+  function ganti(e) {
     const akar = document.documentElement;
     const baru = akar.dataset.theme === "gelap" ? "terang" : "gelap";
-    akar.dataset.theme = baru;
+    const terapkan = () => (akar.dataset.theme = baru);
+    // Tema baru menyebar melingkar dari tombol. Browser lama langsung berganti.
+    if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      terapkan();
+    } else {
+      const k = e.currentTarget.getBoundingClientRect();
+      const x = k.left + k.width / 2;
+      const y = k.top + k.height / 2;
+      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      document.startViewTransition(terapkan).ready.then(() => {
+        akar.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+          { duration: 700, easing: "ease-in-out", pseudoElement: "::view-transition-new(root)" }
+        );
+      }).catch(() => {});
+    }
     try {
       localStorage.setItem("tema", baru);
     } catch {

@@ -3070,3 +3070,10 @@ a {
     }
   }
 }
+
+/* Ganti tema: matikan pudar bawaan supaya lingkarannya terlihat jelas. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
