@@ -2,6 +2,11 @@
 // Menambah karakter: taruh PNG (strip mendatar) di public/sprite/<nama>/ lalu daftarkan di sini.
 // frame = jumlah gambar per file; kaki = posisi telapak (0-1); hadap = 1 kanan, -1 kiri.
 export const PETARUNG = {
+  // Huntress, King, Wizard, Fantasy Warrior karya LuizMelo.
+  huntress: { kaki: 0.61, hadap: 1, frame: { idle: 8, serang: 5, serang2: 5, kena: 3, kalah: 8, lari: 8 } },
+  raja: { kaki: 0.61, hadap: 1, frame: { idle: 8, serang: 4, serang2: 4, kena: 4, kalah: 6, lari: 8 } },
+  wizard: { kaki: 0.61, hadap: 1, frame: { idle: 6, serang: 8, serang2: 8, kena: 4, kalah: 7, lari: 8 } },
+  warrior: { kaki: 0.61, hadap: 1, frame: { idle: 10, serang: 7, serang2: 7, kena: 3, kalah: 7, lari: 8 } },
   // Minotaur & Frost Guardian karya chierit (CC BY 4.0). Penyihir karya LuizMelo (CC0).
   minotaur: { kaki: 1, hadap: -1, isi: 0.352, frame: { idle: 16, serang: 16, serang2: 16, kena: 4, kalah: 6, lari: 12 } },
   frost: { kaki: 1, hadap: -1, isi: 0.5, frame: { idle: 6, serang: 14, serang2: 14, kena: 7, kalah: 16, lari: 10 } },
@@ -16,11 +21,12 @@ export const PETARUNG = {
 
 // Formasi Bos Kuis, dari depan ke belakang. Ganti "sprite" bila sudah punya karakter baru.
 export const TIM_BOS = [
-  { sprite: "ronin", warna: "none" },
-  { sprite: "kenji", warna: "none" },
-  { sprite: "ronin", warna: "hue-rotate(95deg)" },
-  { sprite: "kenji", warna: "hue-rotate(200deg)" },
-  { sprite: "ronin", warna: "hue-rotate(250deg)" },
+  { sprite: "ronin", warna: "none", suara: "hero-pisau" },
+  { sprite: "kenji", warna: "none", suara: "hero-pisau" },
+  { sprite: "huntress", warna: "none", suara: "hero-panah" },
+  { sprite: "raja", warna: "none", suara: "hero-berat" },
+  { sprite: "wizard", warna: "none" },
+  { sprite: "warrior", warna: "none", suara: "hero-tembus" },
 ];
 // Bos berganti tiap game baru, di bab mana pun.
 // "besar" mengatur ukuran, "efek" mengatur serangan (golok atau sihir).

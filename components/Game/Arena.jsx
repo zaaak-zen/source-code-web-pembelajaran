@@ -41,6 +41,8 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode, kode, setKode 
   const [pilih, setPilih] = useState(materi[0]?.slug ?? "");
 
   const muat = useCallback(async () => {
+    // Siswa belum boleh main sebelum membuat atau masuk room.
+    if (!guru && !kode) return setD({ ruang: null });
     try {
       const res = await fetch(`/api/game?kelas=${kelas}&mode=${mode}&kode=${kode}${guru ? "&guru=1" : ""}`, { cache: "no-store" });
       const data = await res.json();
@@ -154,8 +156,11 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode, kode, setKode 
     if (!aksi) return;
     // Di Bos Kuis, kena === 0 berarti bos yang menyerang kelas.
     if (r?.mode === "bos" && aksi.kena === 0) return void (BOS.suara ? bunyi(BOS.suara) : bunyi("bosSerang", BOS.nada));
-    bunyi(r?.nomor % 2 ? "serang2" : "serang");
-    if (r?.mode === "bos" && aksi.kena === 1) bunyi("kenaBos", BOS.nada);
+    // Suara senjata: milik perebut soal (duel), atau karakter sendiri.
+    const penyerang = d.daftar.find((p) => p.nama === (d.duel.penyerang ?? d.aku?.nama));
+    bunyi(TIM_BOS[penyerang?.karakter]?.suara ?? (r?.nomor % 2 ? "serang2" : "serang"));
+    // Bos yang terkena mengeluarkan suaranya sendiri (Raja Iblis pakai suara lama).
+    if (r?.mode === "bos" && aksi.kena === 1) BOS.suara ? setTimeout(() => bunyi(BOS.suara, 1, 1.2), 300) : bunyi("kenaBos", BOS.nada);
     else bunyi("kena");
     if (r?.mode === "bos" && rantai.current >= 3 && aksi.kena === 1) bunyi("serentak");
   }, [aksi?.k]);
@@ -206,7 +211,7 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode, kode, setKode 
           )}
         </div>
       )}
-      {d && !r && <p className={s.tengah}>{kode ? "Room ini sudah ditutup." : "Belum ada soal kuis untuk kelas ini."}</p>}
+      {d && !r && <p className={s.tengah}>{kode ? "Room ini sudah ditutup." : guru ? "Belum ada soal kuis untuk kelas ini." : "Buat room atau masukkan kode room untuk mulai bermain."}</p>}
 
       {(r?.nomor < 0 || tamat) && <Peringkat data={d.peringkatKelas} satuan="poin" />}
 
@@ -257,7 +262,7 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode, kode, setKode 
                 <div className={s.lawan}>
                   {bos ? (
                     <div className={s.regu}>
-                      {Array.from({ length: jumlah }, (_, i) => TIM_BOS[regu[i]?.karakter] ?? TIM_BOS[i]).map((f, i) => {
+                      {Array.from({ length: jumlah }, (_, i) => TIM_BOS[regu[i]?.karakter] ?? TIM_BOS[i % TIM_BOS.length]).map((f, i) => {
                         const ikut = bersama || i === giliran;
                         return (
                           <div key={`${i}-${aksi?.k}`} className={ikut ? maju(0) : ""} style={{ left: `${(jumlah - 1 - i) * (60 / (jumlah - 1))}%`, zIndex: 9 - i }}>
@@ -377,6 +382,7 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode, kode, setKode 
             </div>
           )}
 
+          {guru && <p className={s.tengah}>Siswa bisa join room ini dengan kode GURU.</p>}
           {guru && (
             <div className={s.tengah}>
               <label>Materi{" "}

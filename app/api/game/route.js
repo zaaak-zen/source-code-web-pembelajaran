@@ -103,7 +103,8 @@ export async function GET(request) {
   const aku = await siapa(kelas, q.get("guru") === "1");
   if (!aku) return gagal("Kamu belum masuk atau belum absen.", 403);
   const db = createSupabaseServerClient();
-  const kode = (q.get("kode") ?? "").toUpperCase();
+  const isian = (q.get("kode") ?? "").toUpperCase();
+  const kode = isian === "GURU" ? "" : isian; // "GURU" = room buatan guru
   try {
     let r = await ambilRuang(db, kelas, mode, kode);
     if (!r && !kode && (await buatRuang(db, kelas, mode))) r = await ambilRuang(db, kelas, mode);
@@ -223,7 +224,8 @@ export async function GET(request) {
 export async function POST(request) {
   const { aksi, kelas, materi, mode: jenis, pilihan, karakter, kode: isian } = (await request.json().catch(() => null)) ?? {};
   const mode = jenis === "bos" ? "bos" : "duel";
-  const kode = String(isian ?? "").toUpperCase();
+  const ketik = String(isian ?? "").toUpperCase();
+  const kode = ketik === "GURU" ? "" : ketik;
   const untukGuru = aksi === "buat";
   const aku = await siapa(kelas, untukGuru);
   if (!aku) return gagal("Tidak diizinkan.", 403);
@@ -266,7 +268,7 @@ export async function POST(request) {
     } else if (aksi === "gabung") {
       if (await sibukDiRuangLain(db, kelas, r.id, aku.nama)) return gagal(PESAN_SIBUK);
       const mulaiDari = r.nomor < 0 ? 0 : r.nomor + 1;
-      const poin = ([0, 1, 2, 3, 4].includes(karakter) ? karakter : 0) + 10 * mulaiDari;
+      const poin = ([0, 1, 2, 3, 4, 5].includes(karakter) ? karakter : 0) + 10 * mulaiDari;
       // Hitungan mundur dimulai saat pemain pertama gabung.
       if (r.nomor < 0) {
         const { data: ada } = await db.from("game_jawab").select("nama").eq("ruang_id", r.id).limit(1);
