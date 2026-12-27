@@ -124,6 +124,7 @@ export async function GET(request) {
       peringkat: Object.entries(skor).sort((a, b) => b[1] - a[1]).slice(0, 5),
       bos: { hp: Math.max(0, hpBos - benar), maks: hpBos, kelas: Math.max(0, hpKelas - salah), maksKelas: hpKelas },
       aku: aku.nama && {
+        nama: aku.nama,
         tim: tim(aku.nama),
         karakter: (baris.find((b) => b.nama === aku.nama && b.nomor === -1)?.poin ?? 0) % 10,
         gabung: aku.nama in skor,
