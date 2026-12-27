@@ -8,6 +8,7 @@ import { ambilSemuaMateri } from "@/lib/materi/kelas";
 import { uraiYoutubeId } from "@/lib/materi/konten";
 import SchoolLogo from "@/components/SchoolLogo/SchoolLogo";
 import Galeri from "@/components/Galeri/Galeri";
+import Muncul from "@/components/Animasi/Muncul";
 import ProfilPembuat from "@/components/Tim/ProfilPembuat";
 import {
   IconArrowRight,
@@ -288,6 +289,7 @@ export default async function HomePage() {
   return (
     <div className="page">
       <main id="main-content">
+        <Muncul />
         {/* ---------- Hero ---------- */}
         <section className="hero" aria-labelledby="hero-title">
           <div className="container heroGrid">
