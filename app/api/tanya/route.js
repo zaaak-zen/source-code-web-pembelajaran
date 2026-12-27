@@ -25,6 +25,7 @@
  */
 
 import { ambilMateri } from "@/lib/materi/kelas";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { punyaAksesKelas } from "@/lib/kelas/akses";
 
 const BATAS_PER_IP = 40; // per jam
@@ -154,6 +155,34 @@ function kataKunci(teks) {
  * Bila tidak ada satu pun kata pertanyaan yang cocok, semua blok dianggap
  * sama relevannya dan diambil dari awal seperti biasa.
  */
+/*
+ * Tambahkan potongan teks PDF (tabel materi_teks) sebagai blok materi.
+ * ringkasMateri lalu memilih yang paling cocok dengan pertanyaan.
+ */
+async function denganTeksPdf(materi) {
+  const supabase = createSupabaseServerClient();
+  if (!supabase || !materi.id) return materi;
+
+  const { data, error } = await supabase
+    .from("materi_teks")
+    .select("halaman, isi")
+    .eq("materi_id", materi.id)
+    .order("urutan", { ascending: true });
+
+  if (error) {
+    console.error("Tanya AI: gagal membaca teks PDF.", error.message);
+    return materi;
+  }
+
+  const blok = (data ?? []).map((baris) => ({
+    tipe: "teks",
+    judul: `Halaman ${baris.halaman ?? "-"}`,
+    isi: baris.isi,
+  }));
+
+  return { ...materi, konten: [...(materi.konten ?? []), ...blok] };
+}
+
 function ringkasMateri(materi, pertanyaan = "") {
   const kerangka = [`Judul: ${materi.judul}`];
 
@@ -366,9 +395,11 @@ export async function POST(request) {
     );
   }
 
+  const bahan = await denganTeksPdf(dataMateri);
+
   const sistem = `Anda adalah pembantu belajar Informatika untuk siswa SMK. Jawab pertanyaan siswa hanya berdasarkan materi berikut.
 
-${ringkasMateri(dataMateri, pesan[pesan.length - 1].content)}
+${ringkasMateri(bahan, pesan[pesan.length - 1].content)}
 
 Cara menjawab (penting, ikuti urutannya):
 1. Baris pertama: jawaban langsung dalam satu kalimat. Tanpa pembuka, tanpa mengulang pertanyaan.
