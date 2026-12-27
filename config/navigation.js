@@ -58,6 +58,11 @@ const navigationConfig = {
       href: "/guru",
       children: [],
     },
+    {
+      label: "Evaluasi",
+      href: "https://evaluasi.teach.my.id/",
+      children: [],
+    },
   ],
 };
 
