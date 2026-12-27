@@ -165,3 +165,16 @@
 .hitung{position:absolute;z-index:20;top:28%;left:0;right:0;text-align:center;font-size:48px;color:#ffd23f;text-shadow:5px 5px 0 #000;pointer-events:none;animation:muncul .4s steps(4)}
 .menu{display:flex;justify-content:center;gap:8px;margin:8px auto}
 .menu button[aria-pressed="false"]{background:#4a4270;color:#fff}
+/* Tinggi nama mengikuti ukuran karakter, jadi pas di HP maupun laptop */
+.lawan .nama{bottom:calc(clamp(460px,130vw,620px) * .27)}
+.lawan .regu .nama{bottom:calc(clamp(330px,80vw,430px) * .27)}
+.lawan .regu .nama[data-baris="1"]{bottom:calc(clamp(330px,80vw,430px) * .27 + 18px)}
+.lawan .regu .nama[data-baris="2"]{bottom:calc(clamp(330px,80vw,430px) * .27 + 36px)}
+/* Tebasan senjata, muncul di pihak yang kena */
+.tebas{position:absolute;z-index:15;bottom:14%;left:12%;width:150px;height:150px;pointer-events:none;image-rendering:pixelated;background:url(/arena/tebas-samurai.png) 0 0/400% 100% no-repeat;opacity:0;animation:tebas .4s .3s steps(1) forwards}
+.tebas[data-kena="1"]{left:auto;right:12%}
+/* Tebasan dari kanan dibalik */
+.tebas[data-kena="0"]{transform:scaleX(-1)}
+.tebas[data-senjata="golok"]{width:220px;height:220px;bottom:8%;left:8%;background-image:url(/arena/tebas-golok.png)}
+@keyframes tebas{0%{opacity:1;background-position-x:0}25%{opacity:1;background-position-x:33.333%}50%{opacity:1;background-position-x:66.667%}75%{opacity:1;background-position-x:100%}100%{opacity:0;background-position-x:100%}}
+@media (max-width:600px){.tebas{width:105px;height:105px}.tebas[data-senjata="golok"]{width:160px;height:160px}}

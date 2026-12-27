@@ -235,7 +235,7 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode }) {
                   {bersama && aksi?.kena === 1 && <b key={aksi.k} className={s.serentak}>TEAM ATTACK!</b>}
                   {aksi && (
                     <>
-                      <i key={`e${aksi.k}`} className={s.energi} data-dari={1 - aksi.kena} />
+                      <i key={`e${aksi.k}`} className={s.tebas} data-kena={aksi.kena} data-senjata={bos && aksi.kena === 0 ? "golok" : "samurai"} />
                       <b key={`n${aksi.k}`} className={s.angka} data-sisi={aksi.kena}>-{aksi.rusak}</b>
                     </>
                   )}
