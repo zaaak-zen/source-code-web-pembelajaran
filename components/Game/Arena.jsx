@@ -88,6 +88,28 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
   }, [d?.daftar?.length]);
 
   const r = d?.ruang;
+  // Hitungan 3-2-1 berjalan di HP sendiri supaya tidak ada angka yang terlewat.
+  const [hitung, setHitung] = useState(null);
+  const batas = useRef(0);
+  useEffect(() => {
+    if (r?.nomor < 0 && d.mulaiDalam > 0 && d.daftar.length) batas.current = Date.now() + d.mulaiDalam * 1000;
+    else if (r?.nomor !== -1) batas.current = 0;
+  }, [d]);
+  useEffect(() => {
+    const t = setInterval(() => {
+      if (!batas.current) return setHitung(null);
+      const n = Math.ceil((batas.current - Date.now()) / 1000);
+      setHitung(n >= 1 && n <= 3 ? n : null);
+    }, 200);
+    return () => clearInterval(t);
+  }, []);
+  const [mulai, setMulai] = useState(false);
+  useEffect(() => {
+    if (r?.nomor !== 0) return;
+    setMulai(true);
+    const t = setTimeout(() => setMulai(false), 1200);
+    return () => { clearTimeout(t); setMulai(false); };
+  }, [r?.id, r?.nomor]);
   const punyaku = r && milik?.kunci === `${r.id}-${r.nomor}` ? milik : null;
   const buat = (mode) => kirim("buat", { mode, materi: pilih });
   const bosMati = d?.bos?.hp === 0;
@@ -161,6 +183,10 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
             const petarung = (sisi, asli) => (!guru && d.aku?.gabung && d.aku.tim === sisi ? TIM_BOS[d.aku.karakter] : { sprite: asli });
             const bersama = bos && rantai.current >= 3;
             const giliran = r.nomor % jumlah;
+            // Karakter sendiri ditaruh paling depan.
+            const regu = [...d.daftar].sort((a, b) => (b.nama === d.aku?.nama) - (a.nama === d.aku?.nama));
+            const label = (nama, i = 0) => nama && <span className={s.nama} data-baris={i % 3}>{nama.split(" ")[0]}</span>;
+            const namaDuel = (sisi) => label(!guru && d.aku?.gabung && d.aku.tim === sisi ? d.aku.nama : sisi ? "TIM BIRU" : "TIM MERAH");
             return (
               <div key={r.id} className={`${s.panggung} ${bos ? s.gua : ""} ${aksi ? s.guncang : ""}`}>
                 <div className={s.hud}>
@@ -186,21 +212,24 @@ export default function Arena({ kelas, guru = false, materi = [] }) {
                 <div className={s.lawan}>
                   {bos ? (
                     <div className={s.regu}>
-                      {Array.from({ length: jumlah }, (_, i) => TIM_BOS[d.daftar[i]?.karakter] ?? TIM_BOS[i]).map((f, i) => {
+                      {Array.from({ length: jumlah }, (_, i) => TIM_BOS[regu[i]?.karakter] ?? TIM_BOS[i]).map((f, i) => {
                         const ikut = bersama || i === giliran;
                         return (
                           <div key={`${i}-${aksi?.k}`} className={ikut ? maju(0) : ""} style={{ left: `${(jumlah - 1 - i) * (60 / (jumlah - 1))}%`, zIndex: 9 - i }}>
                             <Aktor sprite={f.sprite} warna={f.warna} gerak={gerak(0, ikut)} jeda={aksi ? 0 : i * -0.2} />
+                            {label(regu[i]?.nama, i)}
                           </div>
                         );
                       })}
                     </div>
                   ) : (
-                    <div key={`a${aksi?.k}`} className={maju(0)}><Aktor {...petarung(0, "ronin")} gerak={gerak(0)} /></div>
+                    <div key={`a${aksi?.k}`} className={maju(0)}><Aktor {...petarung(0, "ronin")} gerak={gerak(0)} />{namaDuel(0)}</div>
                   )}
                   <div key={`z${aksi?.k}`} className={`${maju(1)} ${bos ? s.raja : ""} ${bos && fase === 2 ? s.marah : ""} ${bos && fase === 3 ? s.amuk : ""}`}>
                     {bos ? <Aktor sprite={BOS.sprite} warna={BOS.warna} arah={-1} gerak={gerak(1)} /> : <Aktor {...petarung(1, "kenji")} arah={-1} gerak={gerak(1)} />}
+                    {!bos && namaDuel(1)}
                   </div>
+                  {(hitung || mulai) && <b key={hitung ?? "mulai"} className={s.hitung}>{hitung ?? "MULAI!"}</b>}
                   {bersama && aksi?.kena === 1 && <b key={aksi.k} className={s.serentak}>TEAM ATTACK!</b>}
                   {aksi && (
                     <>

@@ -150,3 +150,16 @@
 .karakter button[aria-pressed="true"]{border-color:#ffd23f}
 .daftar{list-style:none;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .daftar li{display:flex;align-items:center;gap:8px;background:#2a2150;padding:6px 10px;animation:muncul .4s steps(4)}
+
+/* Latar pixel berlapis: urutan dari depan ke belakang */
+.panggung{image-rendering:pixelated;background:url(/arena/duel-tanah.png) center bottom/auto 100% repeat-x,url(/arena/duel-awan.png) 0 bottom/auto 100% repeat-x,url(/arena/duel-langit.png) center bottom/auto 100% repeat-x;animation:awan 60s linear infinite}
+.panggung.gua{background:url(/arena/bos-bara.png) center 0/auto 100% repeat,url(/arena/bos-lantai.png) center bottom/auto 100% repeat-x,url(/arena/bos-gua.png) center bottom/auto 100% repeat-x;animation:bara 9s linear infinite}
+.panggung.guncang{animation:guncang .35s .35s steps(5)}
+@keyframes awan{to{background-position:center bottom,960px bottom,center bottom}}
+@keyframes bara{to{background-position:center -900px,center bottom,center bottom}}
+.lawan>div{position:relative}
+.regu>div{position:absolute}
+.nama{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);z-index:12;background:#0d0818;color:#ffd23f;border:2px solid #000;padding:2px 4px;font-size:8px;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.nama[data-baris="1"]{bottom:168px}
+.nama[data-baris="2"]{bottom:186px}
+.hitung{position:absolute;z-index:20;top:28%;left:0;right:0;text-align:center;font-size:48px;color:#ffd23f;text-shadow:5px 5px 0 #000;pointer-events:none;animation:muncul .4s steps(4)}
