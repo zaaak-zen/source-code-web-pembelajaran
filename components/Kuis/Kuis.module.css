@@ -853,6 +853,6 @@
 
 /* Soal baru bergeser masuk. */
 @media (prefers-reduced-motion: no-preference) {
-  .soalKartu { animation: geser 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-  @keyframes geser { from { opacity: 0; translate: 32px 0; } }
+  .soalKartu { animation: geser 600ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  @keyframes geser { from { opacity: 0; translate: 90px 0; } }
 }

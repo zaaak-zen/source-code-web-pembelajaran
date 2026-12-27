@@ -24,7 +24,7 @@ export default function Muncul() {
         el.classList.remove("belumMuncul");
         el.addEventListener("animationend", (e) => e.target === el && bersihkan(el));
       });
-    }, { rootMargin: "0px 0px -8% 0px" });
+    }, { rootMargin: "0px 0px -18% 0px" });
     elemen.forEach((el) => {
       el.classList.add("belumMuncul");
       pengamat.observe(el);
