@@ -21,11 +21,11 @@ export const PETARUNG = {
 
 // Formasi Bos Kuis, dari depan ke belakang. Ganti "sprite" bila sudah punya karakter baru.
 export const TIM_BOS = [
-  { sprite: "ronin", warna: "none", suara: "hero-pisau" },
-  { sprite: "kenji", warna: "none", suara: "hero-pisau" },
+  { sprite: "ronin", warna: "none", suara: "hero-samurai" },
+  { sprite: "kenji", warna: "none", suara: "hero-geser" },
   { sprite: "huntress", warna: "none", suara: "hero-panah" },
   { sprite: "raja", warna: "none", suara: "hero-berat" },
-  { sprite: "wizard", warna: "none" },
+  { sprite: "wizard", warna: "none", suara: "hero-sihir" },
   { sprite: "warrior", warna: "none", suara: "hero-tembus" },
 ];
 // Bos berganti tiap game baru, di bab mana pun.
@@ -33,8 +33,8 @@ export const TIM_BOS = [
 // "suara" = nama file mp3 di public/sfx/ untuk saat bos muncul dan menyerang.
 export const DAFTAR_BOS = [
   { nama: "RAJA IBLIS", nada: 1, sprite: "demon", warna: "none", efek: "golok" },
-  { nama: "MINOTAUR", suara: "bos-minotaur", nada: 0.75, sprite: "minotaur", warna: "none", efek: "golok", besar: 1.35 },
-  { nama: "PENJAGA ES", suara: "bos-penjaga-es", nada: 0.55, sprite: "frost", warna: "none", efek: "sihir", warnaEfek: "hue-rotate(-70deg)", besar: 1 },
-  { nama: "PENYIHIR API", suara: "bos-penyihir-api", nada: 1.3, sprite: "penyihir-api", warna: "none", efek: "sihir", besar: 1.6 },
-  { nama: "PENYIHIR GELAP", suara: "bos-penyihir-gelap", nada: 1.6, sprite: "penyihir-gelap", warna: "none", efek: "sihir", besar: 1 },
+  { nama: "MINOTAUR", suara: "bos-minotaur", hantam: "hero-berat", nada: 0.75, sprite: "minotaur", warna: "none", efek: "golok", besar: 1.35 },
+  { nama: "PENJAGA ES", suara: "bos-penjaga-es", hantam: "bos-sihir-es", nada: 0.55, sprite: "frost", warna: "none", efek: "sihir", warnaEfek: "hue-rotate(-70deg)", besar: 1 },
+  { nama: "PENYIHIR API", suara: "bos-penyihir-api", hantam: "bos-sihir-api", nada: 1.3, sprite: "penyihir-api", warna: "none", efek: "sihir", besar: 1.6 },
+  { nama: "PENYIHIR GELAP", suara: "bos-penyihir-gelap", hantam: "bos-sihir-api", nada: 1.6, sprite: "penyihir-gelap", warna: "none", efek: "sihir", besar: 1 },
 ];

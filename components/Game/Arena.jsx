@@ -155,12 +155,16 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode, kode, setKode 
   useEffect(() => {
     if (!aksi) return;
     // Di Bos Kuis, kena === 0 berarti bos yang menyerang kelas.
-    if (r?.mode === "bos" && aksi.kena === 0) return void (BOS.suara ? bunyi(BOS.suara) : bunyi("bosSerang", BOS.nada));
+    if (r?.mode === "bos" && aksi.kena === 0) {
+      // Serangan bos: bunyi hantaman, ditambah teriakan khasnya (Raja Iblis tidak punya).
+      bunyi(BOS.hantam ?? "bosSerang", BOS.hantam ? 1 : BOS.nada, 1.8);
+      if (BOS.suara) bunyi(BOS.suara, 1, 1.5);
+      return;
+    }
     // Suara senjata: milik perebut soal (duel), atau karakter sendiri.
     const penyerang = d.daftar.find((p) => p.nama === (d.duel.penyerang ?? d.aku?.nama));
-    bunyi(TIM_BOS[penyerang?.karakter]?.suara ?? (r?.nomor % 2 ? "serang2" : "serang"));
-    // Bos yang terkena mengeluarkan suaranya sendiri (Raja Iblis pakai suara lama).
-    if (r?.mode === "bos" && aksi.kena === 1) BOS.suara ? setTimeout(() => bunyi(BOS.suara, 1, 1.2), 300) : bunyi("kenaBos", BOS.nada);
+    bunyi(TIM_BOS[penyerang?.karakter]?.suara ?? (r?.nomor % 2 ? "serang2" : "serang"), 1, 1.5);
+    if (r?.mode === "bos" && aksi.kena === 1) bunyi("kenaBos", BOS.nada);
     else bunyi("kena");
     if (r?.mode === "bos" && rantai.current >= 3 && aksi.kena === 1) bunyi("serentak");
   }, [aksi?.k]);
