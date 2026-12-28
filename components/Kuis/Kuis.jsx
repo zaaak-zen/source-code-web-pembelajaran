@@ -87,6 +87,29 @@ export default function Kuis({ kelas, materi, judul, jumlahSoal, namaSiswa }) {
   // Soal yang sudah dicoba diperiksa otomatis saat waktunya habis.
   const otomatis = useRef(new Set());
 
+  // Satpam: selama soal dikerjakan, jalan keluar disembunyikan.
+  const mengerjakan = Boolean(soal) && !dinilai && (status === "ready" || status === "menilai");
+  useEffect(() => {
+    if (!mengerjakan) return;
+    const akar = document.documentElement;
+    akar.dataset.kuis = "jalan";
+    // Muat ulang atau tutup tab: browser bertanya dulu.
+    const tahan = (e) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    // Tombol kembali: tetap di halaman kuis.
+    const balik = () => history.pushState(null, "", location.href);
+    balik();
+    window.addEventListener("beforeunload", tahan);
+    window.addEventListener("popstate", balik);
+    return () => {
+      delete akar.dataset.kuis;
+      window.removeEventListener("beforeunload", tahan);
+      window.removeEventListener("popstate", balik);
+    };
+  }, [mengerjakan]);
+
   useEffect(() => {
     if (!soal || dinilai || status !== "ready") return;
     // Sudah diperiksa: waktu berhenti.

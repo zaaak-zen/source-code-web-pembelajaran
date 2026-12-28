@@ -112,12 +112,17 @@ export async function GET(request) {
     const { data: baris, error } = await db.from("game_jawab").select("nama,nomor,benar,poin").eq("ruang_id", r.id);
     if (error) throw error;
 
+    // Room buatan siswa mode duel = 1 lawan 1. Dua pemain selalu berhadapan.
+    const satu = r.mode === "duel" && kode !== "";
+    const gabungan = baris.filter((b) => b.nomor === -1).map((b) => b.nama).sort();
+    const timDi = satu ? (nama) => (gabungan.indexOf(nama) === 1 ? 1 : 0) : tim;
+
     // Soal berpindah sendiri. Dipicu oleh layar siapa pun yang sedang terbuka.
     if (r.nomor < r.soal.length) {
       const lewat = (Date.now() - Date.parse(r.mulai_pada)) / 1000;
       let pindah;
       if (r.nomor < 0) {
-        pindah = lewat >= TUNGGU && baris.length > 0;
+        pindah = lewat >= TUNGGU && (satu ? gabungan.length >= 2 : baris.length > 0);
       } else {
         // Di duel, soal tutup lebih cepat begitu ada yang merebutnya.
         const rebut = r.mode === "duel" ? baris.filter((b) => b.nomor === r.nomor && b.benar) : [];
@@ -169,16 +174,16 @@ export async function GET(request) {
     const hpKelas = Math.max(1, Math.ceil(total * 0.4));
     const soal = berjalan ? r.soal[r.nomor] : null;
     const anggota = [0, 0];
-    for (const nama of Object.keys(skor)) anggota[tim(nama)]++;
+    for (const nama of Object.keys(skor)) anggota[timDi(nama)]++;
     const pukulan = 100 / Math.max(1, r.soal.length * 0.7);
     const rugi = [0, 0];
-    for (const b of Object.values(juara)) rugi[1 - tim(b.nama)] += pukulan;
+    for (const b of Object.values(juara)) rugi[1 - timDi(b.nama)] += pukulan;
     // Salah jawab: tim lawan langsung menyerang balik.
-    for (const b of baris) if (b.nomor >= 0 && !b.benar) rugi[tim(b.nama)] += pukulan / 2 / Math.max(1, anggota[tim(b.nama)]);
+    for (const b of baris) if (b.nomor >= 0 && !b.benar) rugi[timDi(b.nama)] += pukulan / 2 / Math.max(1, anggota[timDi(b.nama)]);
     const hpTim = rugi.map((x) => Math.max(0, Math.round(100 - x)));
     let combo = [0, 0];
     for (const n of Object.keys(juara).sort((x, y) => x - y)) {
-      const t = tim(juara[n].nama);
+      const t = timDi(juara[n].nama);
       combo = t ? [0, combo[1] + 1] : [combo[0] + 1, 0];
     }
 
@@ -196,7 +201,7 @@ export async function GET(request) {
     return json({
       peringkatKelas: await peringkatKelas(db, kelas),
       ruang: { id: r.id, mode: r.mode, nomor: r.nomor, jumlah: r.soal.length, selesai },
-      mulaiDalam: r.nomor < 0 && baris.length ? Math.max(0, Math.ceil(TUNGGU - (Date.now() - Date.parse(r.mulai_pada)) / 1000)) : 0,
+      mulaiDalam: r.nomor < 0 && baris.length && !(satu && gabungan.length < 2) ? Math.max(0, Math.ceil(TUNGGU - (Date.now() - Date.parse(r.mulai_pada)) / 1000)) : 0,
       sisa: direbut ? 0 : Math.ceil(sisa),
       soal: soal && { pertanyaan: soal.pertanyaan, pilihan: soal.pilihan, jawaban: sisa && !direbut ? null : soal.jawaban },
       pemain,
@@ -208,7 +213,7 @@ export async function GET(request) {
       bos: { hp: Math.max(0, hpBos - benar), maks: hpBos, kelas: Math.max(0, hpKelas - salah), maksKelas: hpKelas },
       aku: aku.nama && {
         nama: aku.nama,
-        tim: tim(aku.nama),
+        tim: timDi(aku.nama),
         karakter: (baris.find((b) => b.nama === aku.nama && b.nomor === -1)?.poin ?? 0) % 10,
         gabung: aku.nama in skor,
         skor: skor[aku.nama] ?? 0,
@@ -269,6 +274,14 @@ export async function POST(request) {
       if (await sibukDiRuangLain(db, kelas, r.id, aku.nama)) return gagal(PESAN_SIBUK);
       const mulaiDari = r.nomor < 0 ? 0 : r.nomor + 1;
       const poin = ([0, 1, 2, 3, 4, 5].includes(karakter) ? karakter : 0) + 10 * mulaiDari;
+      const satu = r.mode === "duel" && kode !== "";
+      if (satu) {
+        const { data: isi } = await db.from("game_jawab").select("nama").eq("ruang_id", r.id).eq("nomor", -1);
+        const lawan = (isi ?? []).filter((p) => p.nama !== aku.nama).length;
+        if (lawan >= 2) return gagal("Room sudah penuh. Duel hanya untuk 2 siswa.");
+        // Lawan sudah datang: mulai 5 detik lagi.
+        if (lawan === 1 && r.nomor < 0) await db.from("game_ruang").update({ mulai_pada: new Date(Date.now() - (TUNGGU - 5) * 1000).toISOString() }).eq("id", r.id);
+      }
       // Hitungan mundur dimulai saat pemain pertama gabung.
       if (r.nomor < 0) {
         const { data: ada } = await db.from("game_jawab").select("nama").eq("ruang_id", r.id).limit(1);
@@ -280,6 +293,10 @@ export async function POST(request) {
       const soal = r.soal[r.nomor];
       const sisa = soal ? sisaWaktu(r) : 0;
       if (!sisa) return gagal("Waktu habis.");
+      if (r.mode === "duel" && kode !== "") {
+        const { data: ikut } = await db.from("game_jawab").select("nama").eq("ruang_id", r.id).eq("nomor", -1).eq("nama", aku.nama);
+        if (!ikut?.length) return gagal("Kamu tidak ikut duel ini.");
+      }
       if (r.mode === "duel") {
         const { data } = await db.from("game_jawab").select("nama").eq("ruang_id", r.id).eq("nomor", r.nomor).eq("benar", true).limit(1);
         if (data?.length) return gagal("Keduluan! Soal ini sudah direbut.");

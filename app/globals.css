@@ -3077,3 +3077,10 @@ a {
   animation: none;
   mix-blend-mode: normal;
 }
+
+/* Sedang mengerjakan kuis: sembunyikan semua jalan keluar. */
+:root[data-kuis="jalan"] [data-navigasi],
+:root[data-kuis="jalan"] #main-content .breadcrumb,
+:root[data-kuis="jalan"] #main-content .tocAction {
+  display: none !important;
+}

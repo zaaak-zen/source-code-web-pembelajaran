@@ -190,6 +190,9 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode, kode, setKode 
   // Selama pemain mengerjakan soal, semua tombol keluar disembunyikan.
   const sedangMain = !guru && d?.aku?.gabung && r?.nomor >= 0 && !tamat;
 
+  const satuLawanSatu = mode === "duel" && kode && kode !== "GURU";
+  const penuh = satuLawanSatu && d?.daftar?.length >= 2;
+
   return (
     <div className={`${s.arena} ${!guru || r ? s.penuh : ""}`} onPointerDown={aktifkanSuara}>
       {!guru && !sedangMain && <a className={s.keluar} href={`/smk/${kelas}`}>← Keluar</a>}
@@ -307,16 +310,18 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode, kode, setKode 
           })()}
 
           {r.nomor < 0 && (
-            <p className={s.hasil}>{d.mulaiDalam ? `Mulai dalam ${d.mulaiDalam} detik` : "Menunggu pemain…"}</p>
+            <p className={s.hasil}>{d.mulaiDalam ? `Mulai dalam ${d.mulaiDalam} detik` : satuLawanSatu ? "Menunggu lawan… bagikan kode room ke temanmu" : "Menunggu pemain…"}</p>
           )}
 
-          {!guru && !tamat && !d.aku?.gabung && ikut !== r.id && (
+          {!guru && !tamat && penuh && !d.aku?.gabung && <p className={s.tengah}>Room sudah penuh.</p>}
+
+          {!guru && !tamat && !penuh && !d.aku?.gabung && ikut !== r.id && (
             <div className={s.tengah}>
               <button type="button" className={s.tombol} onClick={() => setIkut(r.id)}>Ikut main</button>
             </div>
           )}
 
-          {!guru && !tamat && !d.aku?.gabung && ikut === r.id && (
+          {!guru && !tamat && !penuh && !d.aku?.gabung && ikut === r.id && (
             <div className={s.tengah}>
               <p>Pilih karaktermu:</p>
               <div className={s.karakter}>

@@ -24,7 +24,7 @@ export default function Footer() {
   const rights = "Seluruh hak cipta dilindungi.";
 
   return (
-    <footer className={styles.footer}>
+    <footer data-navigasi className={styles.footer}>
       <div className={styles.inner}>
         <div className={styles.brandCol}>
           <Link

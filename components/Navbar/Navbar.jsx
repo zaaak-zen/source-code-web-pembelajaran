@@ -181,6 +181,7 @@ export default function Navbar() {
 
   return (
     <header
+      data-navigasi
       className={`${styles.header} ${digulir ? styles.headerScrolled : ""}`}
     >
       <div className={styles.inner}>
