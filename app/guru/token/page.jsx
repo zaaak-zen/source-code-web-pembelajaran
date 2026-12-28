@@ -198,7 +198,8 @@ function HalamanKonfigurasi() {
   );
 }
 
-export default async function TokenPage({ searchParams }) {
+export default async function TokenPage(props) {
+  const searchParams = await props.searchParams;
   if (!(await punyaAkses())) redirect("/guru/login");
 
   const supabase = createSupabaseServerClient();

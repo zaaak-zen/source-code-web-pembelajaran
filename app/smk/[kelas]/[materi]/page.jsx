@@ -34,7 +34,8 @@ const JENJANG_SLUG = "smk";
 // Halaman membaca cookie token kelas, jadi selalu dirender per permintaan.
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata(props) {
+  const params = await props.params;
   const materi = await ambilMateri(params.kelas, params.materi);
   if (!materi) return { title: "Materi tidak ditemukan" };
   return { title: materi.judul, description: materi.deskripsi };
@@ -141,7 +142,8 @@ function labelBlok(blok, index) {
 
 /* ---------- Halaman ---------- */
 
-export default async function MateriPage({ params }) {
+export default async function MateriPage(props) {
+  const params = await props.params;
   const jenjang = getJenjangBySlug(JENJANG_SLUG);
   const kelas = getKelasBySlug(JENJANG_SLUG, params.kelas);
   const materi = await ambilMateri(params.kelas, params.materi);

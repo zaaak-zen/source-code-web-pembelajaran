@@ -162,7 +162,8 @@ async function cabutKode(formData) {
   redirect(`/guru/riwayat?dicabut=${kelas}`);
 }
 
-export default async function RiwayatGuruPage({ searchParams }) {
+export default async function RiwayatGuruPage(props) {
+  const searchParams = await props.searchParams;
   if (!(await punyaAkses())) redirect("/guru/login");
 
   const supabase = createSupabaseServerClient();

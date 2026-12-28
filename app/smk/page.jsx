@@ -53,7 +53,8 @@ const PESAN = {
     "Token perangkat belum dapat dibaca server. Hubungi guru.",
 };
 
-export default async function SmkPage({ searchParams }) {
+export default async function SmkPage(props) {
+  const searchParams = await props.searchParams;
   const jenjang = getJenjangBySlug("smk");
 
   // Jika entri "smk" dihapus dari config, halaman menjadi 404.

@@ -53,7 +53,8 @@ function HalamanKonfigurasi() {
   );
 }
 
-export default async function MateriBaruPage({ searchParams }) {
+export default async function MateriBaruPage(props) {
+  const searchParams = await props.searchParams;
   if (!(await punyaAkses())) redirect("/guru/login");
 
   const supabase = createSupabaseServerClient();

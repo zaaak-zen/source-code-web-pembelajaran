@@ -24,7 +24,7 @@ import { NAMA_COOKIE_SESI } from "@/lib/supabase/klien";
  * Bila environment Supabase Auth belum diisi, middleware diteruskan tanpa
  * pemeriksaan agar situs tetap dapat dibuka.
  */
-export async function middleware(request) {
+export async function proxy(request) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 

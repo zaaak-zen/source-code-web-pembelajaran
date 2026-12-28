@@ -64,7 +64,8 @@ function HalamanKonfigurasi() {
   );
 }
 
-export default async function RekapNilaiPage({ searchParams }) {
+export default async function RekapNilaiPage(props) {
+  const searchParams = await props.searchParams;
   if (!(await punyaAkses())) redirect("/guru/login");
 
   const supabase = createSupabaseServerClient();

@@ -35,7 +35,8 @@ const PESAN_GALAT = {
   kirim: "Email ganti password gagal dikirim. Periksa koneksi lalu coba lagi.",
 };
 
-export default async function KeamananPage({ searchParams }) {
+export default async function KeamananPage(props) {
+  const searchParams = await props.searchParams;
   if (!(await punyaAkses())) redirect("/guru/login");
 
   const email = await emailGuru();

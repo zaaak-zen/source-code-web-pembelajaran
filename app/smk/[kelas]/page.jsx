@@ -30,13 +30,15 @@ const JENJANG_SLUG = "smk";
 // Halaman membaca cookie token kelas, jadi selalu dirender per permintaan.
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({ params }) {
+export async function generateMetadata(props) {
+  const params = await props.params;
   const kelas = getKelasBySlug(JENJANG_SLUG, params.kelas);
   if (!kelas) return { title: "Kelas tidak ditemukan" };
   return { title: `${kelas.nama} — SMK` };
 }
 
-export default async function KelasPage({ params }) {
+export default async function KelasPage(props) {
+  const params = await props.params;
   const jenjang = getJenjangBySlug(JENJANG_SLUG);
   const kelas = getKelasBySlug(JENJANG_SLUG, params.kelas);
 

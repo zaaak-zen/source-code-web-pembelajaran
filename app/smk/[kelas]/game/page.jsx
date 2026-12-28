@@ -6,7 +6,8 @@ import Arena from "@/components/Game/Arena";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Mode Game" };
 
-export default async function Halaman({ params }) {
+export default async function Halaman(props) {
+  const params = await props.params;
   if (!(await punyaAksesKelas(params.kelas))) redirect("/smk?galat=akses");
   if (!(await sudahAbsenHariIni(params.kelas))) {
     redirect(`/smk/${params.kelas}/absen?lanjut=${encodeURIComponent(`/smk/${params.kelas}/game`)}`);

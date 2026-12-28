@@ -83,11 +83,13 @@ async function keluarRiwayat(formData) {
   "use server";
 
   const kelas = String(formData.get("kelas") ?? "");
-  lupakanKode(kelas);
+  (await lupakanKode(kelas));
   redirect(`/smk/${kelas}/riwayat`);
 }
 
-export default async function RiwayatKelasPage({ params, searchParams }) {
+export default async function RiwayatKelasPage(props) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const jenjang = getJenjangBySlug(JENJANG_SLUG);
   const kelas = getKelasBySlug(JENJANG_SLUG, params.kelas);
   if (!jenjang || !kelas) notFound();
@@ -98,7 +100,7 @@ export default async function RiwayatKelasPage({ params, searchParams }) {
   if (!supabase) return <HalamanKonfigurasi />;
 
   const pesanKode = PESAN_GALAT[searchParams?.galat] ?? "";
-  const sudahPunyaKode = punyaAksesRiwayat(kelas.slug);
+  const sudahPunyaKode = (await punyaAksesRiwayat(kelas.slug));
 
   // Belum memasukkan kode: tampilkan formulir kode saja.
   if (!sudahPunyaKode) {

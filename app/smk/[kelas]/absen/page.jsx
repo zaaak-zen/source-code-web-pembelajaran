@@ -94,7 +94,9 @@ function HalamanKonfigurasi() {
   );
 }
 
-export default async function AbsenKelasPage({ params, searchParams }) {
+export default async function AbsenKelasPage(props) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const jenjang = getJenjangBySlug(JENJANG_SLUG);
   const kelas = getKelasBySlug(JENJANG_SLUG, params.kelas);
   if (!jenjang || !kelas) notFound();
@@ -290,7 +292,7 @@ export default async function AbsenKelasPage({ params, searchParams }) {
                 </p>
               ) : null}
 
-              {punyaKarcisQr(kelas.slug) ? (
+              {(await punyaKarcisQr(kelas.slug)) ? (
                 <FormulirAbsen
                   kelas={kelas.slug}
                   lanjut={lanjut}

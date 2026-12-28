@@ -10,7 +10,8 @@ import SegarkanQr from "@/components/Guru/SegarkanQr";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "QR absensi", robots: { index: false } };
 
-export default async function QrAbsenPage({ searchParams }) {
+export default async function QrAbsenPage(props) {
+  const searchParams = await props.searchParams;
   if (!(await punyaAkses())) redirect("/guru/login");
 
   const daftarKelas = educationConfig.jenjang[0]?.kelas ?? [];
@@ -21,7 +22,7 @@ export default async function QrAbsenPage({ searchParams }) {
   let gambar = "";
 
   if (kode) {
-    const h = headers();
+    const h = await headers();
     const host = h.get("x-forwarded-host") ?? h.get("host");
     const protokol = h.get("x-forwarded-proto") ?? "http";
     gambar = await QRCode.toDataURL(

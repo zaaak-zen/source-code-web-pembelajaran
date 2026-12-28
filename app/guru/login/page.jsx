@@ -108,7 +108,8 @@ function HalamanKonfigurasi() {
   );
 }
 
-export default async function LoginGuruPage({ searchParams }) {
+export default async function LoginGuruPage(props) {
+  const searchParams = await props.searchParams;
   if (!searchParams?.keluar && (await punyaAkses())) redirect("/guru");
   if (!(await guruSiap())) return <HalamanKonfigurasi />;
 

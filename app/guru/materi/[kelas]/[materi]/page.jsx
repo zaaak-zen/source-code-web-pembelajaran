@@ -29,7 +29,8 @@ const PESAN_GALAT = {
   simpan: "Perubahan gagal disimpan. Periksa koneksi lalu coba lagi.",
 };
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata(props) {
+  const params = await props.params;
   const data = await ambilMateri(params.kelas, params.materi);
   return { title: data ? `Ubah ${data.judul}` : "Ubah materi" };
 }
@@ -54,7 +55,9 @@ function HalamanKonfigurasi() {
   );
 }
 
-export default async function MateriUbahPage({ params, searchParams }) {
+export default async function MateriUbahPage(props) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   if (!(await punyaAkses())) redirect("/guru/login");
 
   const supabase = createSupabaseServerClient();

@@ -148,7 +148,8 @@ function HalamanKonfigurasi() {
   );
 }
 
-export default async function BankSoalPage({ searchParams }) {
+export default async function BankSoalPage(props) {
+  const searchParams = await props.searchParams;
   if (!(await punyaAkses())) redirect("/guru/login");
 
   const supabase = createSupabaseServerClient();
