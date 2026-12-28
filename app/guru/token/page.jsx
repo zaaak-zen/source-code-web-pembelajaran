@@ -75,6 +75,25 @@ async function tambahKelas(formData) {
   redirect("/guru/token");
 }
 
+async function hapusKelas(formData) {
+  "use server";
+
+  if (!(await punyaAkses())) redirect("/guru/login");
+  const slug = String(formData.get("kelas") ?? "");
+  const db = createSupabaseServerClient();
+  // Hanya kelas tanpa siswa yang boleh dihapus, supaya data tidak hilang.
+  const { count, error } = await db.from("siswa").select("*", { count: "exact", head: true }).eq("kelas", slug);
+  if (error) redirect("/guru/token?galat=simpan");
+  if (count) redirect("/guru/token?galat=berisi");
+  await db.from("token_kelas").delete().eq("kelas", slug);
+  const { error: gagal } = await db.from("rombel").delete().eq("slug", slug);
+  if (gagal) redirect("/guru/token?galat=simpan");
+  lupakanToken();
+  revalidatePath("/guru", "layout");
+  revalidatePath("/smk");
+  redirect("/guru/token");
+}
+
 async function buatToken(formData) {
   "use server";
 
@@ -331,6 +350,22 @@ export default async function TokenPage(props) {
                   <input id="huruf" name="huruf" className="authInput" required maxLength={1} pattern="[A-Za-z]" placeholder="D" autoComplete="off" style={{ width: "6rem", textAlign: "center", textTransform: "uppercase" }} />
                   <button type="submit" className="btn btnPrimary">Tambah kelas</button>
                 </div>
+              </form>
+
+              <form action={hapusKelas} style={{ margin: "2rem 0" }}>
+                <label className="authLabel" htmlFor="hapus" style={{ display: "block", marginBottom: 8 }}>
+                  Hapus kelas (hanya yang belum ada siswanya)
+                </label>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <select id="hapus" name="kelas" className="authInput" required defaultValue="" style={{ width: "12rem" }}>
+                    <option value="" disabled>Pilih kelas</option>
+                    {daftarKelas.map((item) => <option key={item.slug} value={item.slug}>{item.nama}</option>)}
+                  </select>
+                  <button type="submit" className="btn btnSecondary">Hapus kelas</button>
+                </div>
+                {searchParams?.galat === "berisi" && (
+                  <p className="authMessage authMessageError" role="alert">Kelas ini sudah ada siswanya, jadi tidak dihapus.</p>
+                )}
               </form>
 
               <div className="dashSectionHead">

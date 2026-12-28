@@ -117,7 +117,11 @@ export default async function TulisSoalPage(props) {
     redirect(`/guru/kuis?galat=jumlah&kelas=${params.kelas}`);
   }
 
-  const bank = (await ambilBank(params.kelas, params.materi)) ?? [];
+  // Draf AI dibaca langsung dari database (tanpa cache).
+  const draf = searchParams?.draf
+    ? (await supabase.from("kuis_bank").select("soal").eq("kelas", `draf:${params.kelas}`).eq("materi", params.materi).maybeSingle()).data?.soal
+    : null;
+  const bank = draf ?? (await ambilBank(params.kelas, params.materi)) ?? [];
   const namaKelas =
     daftarKelas.find((item) => item.slug === params.kelas)?.nama ??
     params.kelas;
@@ -164,6 +168,12 @@ export default async function TulisSoalPage(props) {
               {pesan}
             </p>
           ) : null}
+
+          {draf && (
+            <p className="authMessage authMessageSuccess" role="status">
+              Ini draf buatan AI dan belum dilihat siswa. Periksa jawaban tiap soal, ubah bila perlu, lalu simpan.
+            </p>
+          )}
 
           <EditorSoal
             kelas={params.kelas}

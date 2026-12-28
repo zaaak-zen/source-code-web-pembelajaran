@@ -96,15 +96,14 @@ async function buatSoal(formData) {
   // redirect() di luar blok try agar tidak tertangkap sebagai error biasa.
   if (!soal) redirect(`/guru/kuis?galat=ai&kelas=${kelas}`);
 
-  const { error } = await simpanBank(kelas, materi, soal);
+  // Disimpan sebagai draf dulu; siswa belum melihatnya.
+  const { error } = await simpanBank(`draf:${kelas}`, materi, soal);
 
   if (error) redirect(`/guru/kuis?galat=simpan&kelas=${kelas}`);
 
   // simpanBank sudah membuang cache bank soal; halaman siswa diberi tahu
   // lewat revalidatePath agar tersehat juga saat halaman itu di-cache.
-  revalidatePath("/guru/kuis");
-  revalidatePath(`/smk/${kelas}/${materi}/kuis`);
-  redirect(`/guru/kuis?tersimpan=1&kelas=${kelas}&materi=${materi}`);
+  redirect(`/guru/kuis/${kelas}/${materi}?draf=1`);
 }
 
 /** Server action: hapus bank soal satu materi. */
@@ -240,6 +239,7 @@ export default async function BankSoalPage(props) {
             </span>
             <TombolKeluarGuru />
           </div>
+          <Link className="btn btnSecondary" href="/guru/soal-sulit">Soal sering salah</Link>
         </div>
       </header>
 

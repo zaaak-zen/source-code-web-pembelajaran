@@ -24,6 +24,14 @@ export async function POST(request) {
     .from("kuis_jawab")
     .insert({ token_id: data.id, nomor, pilihan });
 
+  // Catat benar/salah sekali saja, untuk halaman "Soal sering salah".
+  if (!error) {
+    const { error: galat } = await supabase.from("jawaban_soal").insert({
+      kelas: data.kelas, materi: data.materi, pertanyaan: soal.pertanyaan, benar: pilihan === soal.jawaban,
+    });
+    if (galat) console.error("Statistik soal:", galat.message);
+  }
+
   if (error?.code === "23505") {
     const lama = await supabase
       .from("kuis_jawab")
