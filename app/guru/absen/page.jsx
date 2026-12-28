@@ -1,3 +1,5 @@
+import { daftarRombel } from "@/lib/kelas/daftar";
+import { getKelasBySlug } from "@/config/education";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -11,7 +13,6 @@ import {
   kunciPerangkatAktif,
   lepasPerangkatSiswa,
 } from "@/lib/guru/perangkat";
-import educationConfig from "@/config/education";
 import { TombolKeluarGuru } from "@/components/Guru/TombolKeluarGuru";
 import {
   IconAlert,
@@ -59,7 +60,6 @@ const POLA_TANGGAL = /^\d{4}-\d{2}-\d{2}$/;
 const POLA_UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const daftarKelas = educationConfig.jenjang[0]?.kelas ?? [];
 
 function tanggalHariIni() {
   // Tanggal menurut zona waktu sekolah, bukan zona waktu server.
@@ -93,11 +93,11 @@ function labelStatus(nilai) {
 }
 
 function labelKelas(slug) {
-  return daftarKelas.find((item) => item.slug === slug)?.nama ?? `Kelas ${slug}`;
+  return getKelasBySlug("smk", slug)?.nama ?? `Kelas ${slug}`;
 }
 
 function kelasSah(slug) {
-  return slug === "" || daftarKelas.some((item) => item.slug === slug);
+  return slug === "" || Boolean(getKelasBySlug("smk", slug));
 }
 
 /**
@@ -310,6 +310,7 @@ function HalamanKonfigurasi() {
 }
 
 export default async function AbsenPage(props) {
+  const daftarKelas = await daftarRombel();
   const searchParams = await props.searchParams;
   if (!(await guruSiap())) return <HalamanKonfigurasi />;
   if (!(await punyaAkses())) redirect("/guru/login");

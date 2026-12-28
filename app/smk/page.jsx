@@ -12,6 +12,7 @@
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { daftarRombel } from "@/lib/kelas/daftar";
 import { getJenjangBySlug } from "@/config/education";
 import {
   adaToken,
@@ -56,6 +57,7 @@ const PESAN = {
 export default async function SmkPage(props) {
   const searchParams = await props.searchParams;
   const jenjang = getJenjangBySlug("smk");
+  const rombel = await daftarRombel();
 
   // Jika entri "smk" dihapus dari config, halaman menjadi 404.
   if (!jenjang) notFound();
@@ -73,7 +75,7 @@ export default async function SmkPage(props) {
   const perangkatSiap = kunciPerangkat && (await perangkatTerkunci());
 
   const namaKelas = (slug) =>
-    jenjang.kelas.find((item) => item.slug === slug)?.nama ?? `Kelas ${slug}`;
+    rombel.find((item) => item.slug === slug)?.nama ?? `Kelas ${slug}`;
 
   return (
     <main id="main-content" className="page">
@@ -95,7 +97,7 @@ export default async function SmkPage(props) {
           <div className="pageMeta">
             <span className="chip chipPrimary">
               <IconBook size={15} />
-              {jenjang.kelas.length} kelas
+              {rombel.length} kelas
             </span>
             <span className="chip">
               <IconTarget size={15} />

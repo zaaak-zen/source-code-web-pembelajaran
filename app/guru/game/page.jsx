@@ -1,5 +1,5 @@
+import { daftarRombel } from "@/lib/kelas/daftar";
 import { redirect } from "next/navigation";
-import educationConfig from "@/config/education";
 import { punyaAkses } from "@/lib/guru/akses";
 import { ambilMateri } from "@/lib/materi/kelas";
 import { ambilPetaBank } from "@/lib/kuis/bank";
@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Arena Game" };
 
 export default async function Halaman() {
+  const daftarKelas = await daftarRombel();
   if (!(await punyaAkses())) redirect("/guru/login");
   const peta = (await ambilPetaBank()) ?? new Map();
   const daftar = [];
@@ -22,8 +23,8 @@ export default async function Halaman() {
       <section className="content-section">
         <div className="container">
           <h1 className="page-title">Arena Game</h1>
-          {educationConfig.jenjang[0].kelas.map((k) => {
-            const materi = daftar.filter((m) => m.kelas === k.slug);
+          {daftarKelas.map((k) => {
+            const materi = daftar.filter((m) => m.kelas === k.slug.split("-")[0]);
             return (
               <div key={k.slug}>
                 <h2>{k.nama}</h2>

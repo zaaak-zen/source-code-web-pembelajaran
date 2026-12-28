@@ -1,6 +1,7 @@
+import { daftarRombel } from "@/lib/kelas/daftar";
+import { getKelasBySlug } from "@/config/education";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import educationConfig from "@/config/education";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { punyaAkses } from "@/lib/guru/akses";
 import { petaJudulMateri } from "@/lib/materi/kelas";
@@ -35,10 +36,9 @@ export const metadata = {
 // ini; batas ini hanya mencegah satu permintaan membaca tabel tanpa henti.
 const BATAS_BARIS = 5000;
 
-const daftarKelas = educationConfig.jenjang[0]?.kelas ?? [];
 
 function labelKelas(slug) {
-  return daftarKelas.find((item) => item.slug === slug)?.nama ?? `Kelas ${slug}`;
+  return getKelasBySlug("smk", slug)?.nama ?? `Kelas ${slug}`;
 }
 
 function formatPersen(nilai) {
@@ -65,6 +65,7 @@ function HalamanKonfigurasi() {
 }
 
 export default async function RekapNilaiPage(props) {
+  const daftarKelas = await daftarRombel();
   const searchParams = await props.searchParams;
   if (!(await punyaAkses())) redirect("/guru/login");
 
@@ -224,7 +225,7 @@ export default async function RekapNilaiPage(props) {
                     <tr key={`${item.kelas}|${item.materi}`}>
                       <td>{labelKelas(item.kelas)}</td>
                       <th scope="row">
-                        {judulMateri.get(`${item.kelas}|${item.materi}`) ??
+                        {judulMateri.get(`${item.kelas.split("-")[0]}|${item.materi}`) ??
                           item.materi}
                       </th>
                       <td>{item.jumlah}</td>

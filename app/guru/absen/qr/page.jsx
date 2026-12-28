@@ -1,8 +1,8 @@
+import { daftarRombel } from "@/lib/kelas/daftar";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import QRCode from "qrcode";
-import educationConfig from "@/config/education";
 import { punyaAkses } from "@/lib/guru/akses";
 import { kodeQr } from "@/lib/kelas/qr";
 import SegarkanQr from "@/components/Guru/SegarkanQr";
@@ -11,10 +11,10 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "QR absensi", robots: { index: false } };
 
 export default async function QrAbsenPage(props) {
+  const daftarKelas = await daftarRombel();
   const searchParams = await props.searchParams;
   if (!(await punyaAkses())) redirect("/guru/login");
 
-  const daftarKelas = educationConfig.jenjang[0]?.kelas ?? [];
   const kelas =
     daftarKelas.find((item) => item.slug === searchParams?.kelas) ?? daftarKelas[0];
 

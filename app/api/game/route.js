@@ -53,7 +53,7 @@ async function hapusRuang(db, kelas, mode, kode) {
 // Tanpa materi pilihan, diambil acak dari materi kelas yang punya soal.
 async function buatRuang(db, kelas, mode, materi, kode = "") {
   if (!materi) {
-    const daftar = [...((await ambilPetaBank()) ?? new Map()).keys()].filter((k) => k.startsWith(`${kelas}|`));
+    const daftar = [...((await ambilPetaBank()) ?? new Map()).keys()].filter((k) => k.startsWith(`${kelas.split("-")[0]}|`));
     materi = daftar[Math.floor(Math.random() * daftar.length)]?.split("|")[1];
   }
   const bank = materi && (await ambilBank(kelas, materi));

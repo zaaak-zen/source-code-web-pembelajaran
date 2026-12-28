@@ -289,8 +289,14 @@ export function getJenjangBySlug(slug) {
 export function getKelasBySlug(jenjangSlug, kelasSlug) {
   const jenjang = getJenjangBySlug(jenjangSlug);
   if (!jenjang) return null;
-  return jenjang.kelas.find((item) => item.slug === kelasSlug) ?? null;
+  // "10-a" = rombel A dari kelas 10: materinya sama, datanya terpisah.
+  const cocok = /^(\d+)-([a-z])$/.exec(kelasSlug ?? "");
+  const induk = cocok && jenjang.kelas.find((item) => item.slug === cocok[1]);
+  return induk ? { ...induk, slug: kelasSlug, nama: `Kelas ${cocok[1]} ${cocok[2].toUpperCase()}` } : null;
 }
+
+/** "10-a" -> "10". Dipakai untuk mengambil materi dan soal bersama. */
+export const kelasInduk = (slug) => String(slug).split("-")[0];
 
 /**
  * Cari satu materi di dalam kelas (dipakai halaman /[jenjang]/[kelas]/[materi]).

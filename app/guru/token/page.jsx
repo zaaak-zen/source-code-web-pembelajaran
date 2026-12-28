@@ -1,7 +1,8 @@
+import { daftarRombel } from "@/lib/kelas/daftar";
+import { getKelasBySlug } from "@/config/education";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import educationConfig from "@/config/education";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { punyaAkses } from "@/lib/guru/akses";
 import {
@@ -43,10 +44,9 @@ export const metadata = {
   title: "Token kelas",
 };
 
-const daftarKelas = educationConfig.jenjang[0]?.kelas ?? [];
 
 function labelKelas(slug) {
-  return daftarKelas.find((item) => item.slug === slug)?.nama ?? `Kelas ${slug}`;
+  return getKelasBySlug("smk", slug)?.nama ?? `Kelas ${slug}`;
 }
 
 function formatWaktu(nilai) {
@@ -60,6 +60,19 @@ function formatWaktu(nilai) {
     timeStyle: "short",
     timeZone: "Asia/Jakarta",
   }).format(tanggal);
+}
+
+async function tambahKelas(formData) {
+  "use server";
+
+  if (!(await punyaAkses())) redirect("/guru/login");
+  const slug = `10-${String(formData.get("huruf") ?? "").trim().toLowerCase()}`;
+  if (!/^10-[a-z]$/.test(slug)) redirect("/guru/token?galat=kelas");
+  const { error } = await createSupabaseServerClient().from("rombel").upsert({ slug });
+  if (error) redirect("/guru/token?galat=simpan");
+  revalidatePath("/guru", "layout");
+  revalidatePath("/smk");
+  redirect("/guru/token");
 }
 
 async function buatToken(formData) {
@@ -199,6 +212,7 @@ function HalamanKonfigurasi() {
 }
 
 export default async function TokenPage(props) {
+  const daftarKelas = await daftarRombel();
   const searchParams = await props.searchParams;
   if (!(await punyaAkses())) redirect("/guru/login");
 
@@ -309,6 +323,15 @@ export default async function TokenPage(props) {
                 </ol>
               </div>
 
+              <form action={tambahKelas} className="card">
+                <h2 className="dashSectionTitle">Tambah kelas</h2>
+                <label>
+                  Huruf kelas 10{" "}
+                  <input name="huruf" required maxLength={1} pattern="[A-Za-z]" placeholder="D" size={3} />
+                </label>{" "}
+                <button type="submit" className="btn btnSecondary btnSm">Tambah</button>
+              </form>
+
               <div className="dashSectionHead">
                 <h2 className="dashSectionTitle">Token per kelas</h2>
               </div>
@@ -396,6 +419,15 @@ export default async function TokenPage(props) {
               </p>
 
               {/* Kunci perangkat: satu token untuk seluruh sekolah. */}
+              <form action={tambahKelas} className="card">
+                <h2 className="dashSectionTitle">Tambah kelas</h2>
+                <label>
+                  Huruf kelas 10{" "}
+                  <input name="huruf" required maxLength={1} pattern="[A-Za-z]" placeholder="D" size={3} />
+                </label>{" "}
+                <button type="submit" className="btn btnSecondary btnSm">Tambah</button>
+              </form>
+
               <div className="dashSectionHead">
                 <h2 className="dashSectionTitle">Token perangkat absensi</h2>
               </div>

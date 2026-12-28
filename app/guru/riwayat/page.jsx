@@ -1,7 +1,8 @@
+import { daftarRombel } from "@/lib/kelas/daftar";
+import { getKelasBySlug } from "@/config/education";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import educationConfig from "@/config/education";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { punyaAkses } from "@/lib/guru/akses";
 import { buatKodeAcak } from "@/lib/kelas/riwayat";
@@ -35,10 +36,9 @@ export const metadata = {
   title: "Kode riwayat nilai",
 };
 
-const daftarKelas = educationConfig.jenjang[0]?.kelas ?? [];
 
 function labelKelas(slug) {
-  return daftarKelas.find((item) => item.slug === slug)?.nama ?? `Kelas ${slug}`;
+  return getKelasBySlug("smk", slug)?.nama ?? `Kelas ${slug}`;
 }
 
 function formatWaktu(nilai) {
@@ -163,6 +163,7 @@ async function cabutKode(formData) {
 }
 
 export default async function RiwayatGuruPage(props) {
+  const daftarKelas = await daftarRombel();
   const searchParams = await props.searchParams;
   if (!(await punyaAkses())) redirect("/guru/login");
 
