@@ -38,7 +38,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Materi Informatika SMK",
+  title: "Semua Kelas",
   description:
     "Materi Informatika SMK dibuka dengan token kelas dari guru.",
 };
@@ -83,7 +83,7 @@ export default async function SmkPage({ searchParams }) {
             <span aria-hidden="true">/</span>
             <span aria-current="page">{jenjang.singkatan}</span>
           </nav>
-          <p className="eyebrow">Materi SMK</p>
+          <p className="eyebrow">Semua Kelas</p>
           <h1 id="smk-title" className="page-title">
             Masuk ke kelas
           </h1>

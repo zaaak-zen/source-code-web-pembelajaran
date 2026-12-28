@@ -43,11 +43,11 @@ const navigationConfig = {
       children: [],
     },
     {
-      label: jenjang ? jenjang.singkatan : "SMK",
+      label: "Kelas",
       href: jenjang ? `/${jenjang.slug}` : "/smk",
       children: [
         {
-          label: `Semua Materi ${jenjang ? jenjang.singkatan : "SMK"}`,
+          label: "Semua Kelas",
           href: jenjang ? `/${jenjang.slug}` : "/smk",
         },
         ...kelasLinks,

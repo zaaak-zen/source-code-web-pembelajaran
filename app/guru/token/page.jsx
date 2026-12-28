@@ -303,7 +303,7 @@ export default async function TokenPage({ searchParams }) {
                   </li>
                   <li>
                     Bagikan token ke siswa. Mereka memasukkannya di halaman
-                    Materi SMK untuk membuka kelas selama 8 jam di perangkatnya.
+                    Semua Kelas untuk membuka kelas selama 8 jam di perangkatnya.
                   </li>
                 </ol>
               </div>
@@ -402,7 +402,7 @@ export default async function TokenPage({ searchParams }) {
               <div className="card">
                 <p className="sectionLead">
                   Satu token untuk semua kelas. Siswa memasukkan token ini di
-                  halaman Materi SMK, sekali per HP. Setelah itu satu HP hanya
+                  halaman Semua Kelas, sekali per HP. Setelah itu satu HP hanya
                   bisa dipakai <strong>satu siswa</strong> untuk absensi, dan
                   satu siswa hanya bisa absen dari <strong>satu HP</strong>.
                 </p>

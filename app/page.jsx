@@ -16,7 +16,6 @@ import {
   IconCalendar,
   IconChat,
   IconCompass,
-  IconSparkles,
   IconTarget,
   IconTrophy,
 } from "@/components/Icons/Icons";
@@ -307,11 +306,6 @@ export default async function HomePage() {
                   </span>
                 </span>
               </div>
-
-              <span className="heroBadge">
-                <IconSparkles size={15} />
-                Informatika SMK &middot; Kurikulum Merdeka
-              </span>
 
               <h1 id="hero-title" className="heroTitle">
                 Belajar Informatika,{" "}
@@ -611,7 +605,7 @@ export default async function HomePage() {
                 </div>
                 <div className="ctaActions">
                   <Link className="btn btnPrimary" href="/smk">
-                    Buka materi SMK
+                    Buka semua kelas
                     <IconArrowRight size={18} />
                   </Link>
                   <a className="btn btnSecondary" href="#cara-belajar">
