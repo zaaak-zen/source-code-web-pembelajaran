@@ -1,4 +1,4 @@
-import Link from "next/link";
+import KerangkaGuru from "@/components/Guru/KerangkaGuru";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { punyaAkses } from "@/lib/guru/akses";
@@ -34,29 +34,44 @@ export default async function Halaman(props) {
   const nama = (slug) => kelas.find((k) => k.slug === slug)?.nama ?? slug;
 
   return (
-    <main id="main-content" className="page">
-      <section className="content-section">
-        <div className="container">
-          <p><Link href="/guru">← Panel guru</Link></p>
-          <h1 className="page-title">Pengumuman kelas</h1>
-          {(error || q?.galat) && <p role="alert">Belum bisa disimpan. Jalankan sql/pengumuman.sql di Supabase.</p>}
-          <form action={kirim} style={{ display: "grid", gap: 8, maxWidth: 520, margin: "1.5rem 0" }}>
-            <select name="kelas" className="authInput" aria-label="Kelas">
-              {kelas.map((k) => <option key={k.slug} value={k.slug}>{k.nama}</option>)}
-            </select>
-            <textarea name="isi" className="authInput" aria-label="Isi pengumuman" rows={4} maxLength={500} required placeholder="Contoh: Besok ada kuis Bab 2." />
-            <button type="submit" className="btn btnPrimary">Kirim pengumuman</button>
-          </form>
-          {(data ?? []).map((p) => (
-            <form key={p.id} action={hapus} className="card" style={{ marginBottom: 12 }}>
-              <strong>{nama(p.kelas)}</strong>
-              <p style={{ whiteSpace: "pre-wrap" }}>{p.isi}</p>
-              <input type="hidden" name="id" value={p.id} />
-              <button type="submit" className="btn btnSecondary btnSm">Hapus</button>
-            </form>
-          ))}
+    <KerangkaGuru label="Pengumuman" judul="Pengumuman kelas" keterangan="Tiga pengumuman terbaru tampil di halaman kelas yang dipilih.">
+      {(error || q?.galat) && <p className="authMessage authMessageError" role="alert">Belum bisa disimpan. Jalankan sql/pengumuman.sql di Supabase.</p>}
+      <form action={kirim} style={{ display: "grid", gap: 16, maxWidth: 560, marginBottom: 32 }}>
+        <div className="authField">
+          <label className="authLabel" htmlFor="kelas">Kelas</label>
+          <select id="kelas" name="kelas" className="authInput">
+            {kelas.map((k) => <option key={k.slug} value={k.slug}>{k.nama}</option>)}
+          </select>
         </div>
-      </section>
-    </main>
+        <div className="authField">
+          <label className="authLabel" htmlFor="isi">Isi pengumuman</label>
+          <textarea id="isi" name="isi" className="authInput" rows={4} maxLength={500} required placeholder="Contoh: Besok ada kuis Bab 2." />
+        </div>
+        <button type="submit" className="btn btnPrimary">Kirim pengumuman</button>
+      </form>
+      {!data?.length ? (
+        <p className="emptyState">Belum ada pengumuman.</p>
+      ) : (
+        <div className="dashboardTableWrapper">
+          <table className="dashboardTable">
+            <thead><tr><th scope="col">Kelas</th><th scope="col">Pengumuman</th><th scope="col">Aksi</th></tr></thead>
+            <tbody>
+              {data.map((p) => (
+                <tr key={p.id}>
+                  <td>{nama(p.kelas)}</td>
+                  <td style={{ whiteSpace: "pre-wrap" }}>{p.isi}</td>
+                  <td>
+                    <form action={hapus}>
+                      <input type="hidden" name="id" value={p.id} />
+                      <button type="submit" className="btn btnSecondary btnSm">Hapus</button>
+                    </form>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </KerangkaGuru>
   );
 }

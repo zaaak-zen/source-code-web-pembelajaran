@@ -1,4 +1,5 @@
-import Link from "next/link";
+import PilihKelas from "@/components/Guru/PilihKelas";
+import KerangkaGuru from "@/components/Guru/KerangkaGuru";
 import { redirect } from "next/navigation";
 import { punyaAkses } from "@/lib/guru/akses";
 import { daftarRombel } from "@/lib/kelas/daftar";
@@ -28,31 +29,22 @@ export default async function Halaman(props) {
     .sort((a, b) => b.salah / b.total - a.salah / a.total || b.salah - a.salah).slice(0, 10);
 
   return (
-    <main id="main-content" className="page">
-      <section className="content-section">
-        <div className="container">
-          <p><Link href="/guru/kuis">← Soal kuis</Link></p>
-          <h1 className="page-title">Soal sering salah</h1>
-          <p>
-            {kelas.map((k) => (
-              <Link key={k.slug} href={`?kelas=${k.slug}`} className={`btn btnSm ${k.slug === pilih?.slug ? "btnPrimary" : "btnSecondary"}`} style={{ margin: 4 }}>
-                {k.nama}
-              </Link>
-            ))}
-          </p>
-          {error && <p role="alert">Data belum bisa dibaca. Jalankan sql/kelas-rombel.sql di Supabase.</p>}
-          {!error && !daftar.length && <p>Belum ada jawaban salah di kelas ini.</p>}
-          <ol>
-            {daftar.map((s) => (
-              <li key={s.kunci} style={{ marginBottom: 16 }}>
-                <strong>{s.pertanyaan}</strong>
-                <br />
-                Salah {s.salah} dari {s.total} jawaban
-              </li>
-            ))}
-          </ol>
+    <KerangkaGuru label="Soal sering salah" judul="Soal sering salah" keterangan="Sepuluh soal kuis yang paling sering dijawab salah, supaya bisa dibahas ulang.">
+      <PilihKelas key={pilih?.slug} kelas={kelas} pilih={pilih?.slug} />
+      {error ? (
+        <p className="emptyState">Data belum bisa dibaca. Jalankan sql/kelas-rombel.sql di Supabase.</p>
+      ) : !daftar.length ? (
+        <p className="emptyState">Belum ada jawaban salah di kelas ini.</p>
+      ) : (
+        <div className="dashboardTableWrapper">
+          <table className="dashboardTable">
+            <thead><tr><th scope="col">Pertanyaan</th><th scope="col">Salah</th></tr></thead>
+            <tbody>
+              {daftar.map((s) => <tr key={s.kunci}><td>{s.pertanyaan}</td><td>{s.salah} dari {s.total}</td></tr>)}
+            </tbody>
+          </table>
         </div>
-      </section>
-    </main>
+      )}
+    </KerangkaGuru>
   );
 }
