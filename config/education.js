@@ -289,6 +289,9 @@ export function getJenjangBySlug(slug) {
 export function getKelasBySlug(jenjangSlug, kelasSlug) {
   const jenjang = getJenjangBySlug(jenjangSlug);
   if (!jenjang) return null;
+  // "10" (dipakai guru untuk mengisi materi dan soal).
+  const persis = jenjang.kelas.find((item) => item.slug === kelasSlug);
+  if (persis) return persis;
   // "10-a" = rombel A dari kelas 10: materinya sama, datanya terpisah.
   const cocok = /^(\d+)-([a-z])$/.exec(kelasSlug ?? "");
   const induk = cocok && jenjang.kelas.find((item) => item.slug === cocok[1]);

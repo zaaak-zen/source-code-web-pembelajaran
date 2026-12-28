@@ -2,10 +2,14 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import s from "./InfoKelas.module.css";
 
 // Lencana dihitung otomatis dari data, jadi guru tidak perlu membagikannya.
-const LENCANA = {
-  hadir: ["✓", "#23a55a", "Rajin hadir: hadir 5 kali atau lebih"],
-  sempurna: ["★", "#e0a100", "Nilai sempurna: pernah benar semua di kuis"],
-  juara: ["♛", "#5865f2", "Juara game: skor tertinggi di kelas"],
+// Urutan = peringkat peran; yang paling atas menentukan warna nama.
+const PERAN = {
+  juara: { nama: "JUARA GAME", warna: "#b48cff", teks: "Skor game tertinggi di kelas",
+    ikon: "M0 1h1v2h1v1h1V1h2v3h1V3h1V1h1v6H0z" },
+  sempurna: { nama: "NILAI SEMPURNA", warna: "#ffd23f", teks: "Pernah benar semua di kuis",
+    ikon: "M3 0h2v3h3v2H6v3H5V6H3v2H2V5H0V3h3z" },
+  hadir: { nama: "RAJIN HADIR", warna: "#4ee08a", teks: "Hadir 5 kali atau lebih",
+    ikon: "M6 1h2v2H7v1H6v1H5v1H4v1H2V6H1V5H0V3h2v1h2V3h1V2h1z" },
 };
 
 async function ambil(kelas) {
@@ -29,7 +33,7 @@ async function ambil(kelas) {
     pengumuman: p.data ?? [],
     anggota: (siswa.data ?? []).map((x) => ({
       ...x,
-      lencana: [jumlah.get(x.id) >= 5 && "hadir", sempurna.has(x.nama) && "sempurna", juara === x.nama && "juara"].filter(Boolean),
+      lencana: [juara === x.nama && "juara", sempurna.has(x.nama) && "sempurna", jumlah.get(x.id) >= 5 && "hadir"].filter(Boolean),
     })),
   };
 }
@@ -55,16 +59,18 @@ export default async function InfoKelas({ kelas }) {
           <ul className={s.anggota}>
             {anggota.map((a) => (
               <li key={a.id}>
-                <span>{a.nama}</span>
-                {a.lencana.map((kunci) => {
-                  const [ikon, warna, teks] = LENCANA[kunci];
-                  return (
-                    <span key={kunci} className={s.bungkus}>
-                      <button type="button" className={s.lencana} style={{ "--warna": warna }} aria-label={teks}>{ikon}</button>
-                      <span className={s.tip} aria-hidden="true">{teks}</span>
+                <span className={s.nama} style={{ color: PERAN[a.lencana[0]]?.warna }}>{a.nama}</span>
+                <span className={s.daftarPeran}>
+                  {a.lencana.map((kunci) => (
+                    <span key={kunci} className={s.peran} style={{ "--warna": PERAN[kunci].warna }} title={PERAN[kunci].teks}>
+                      <svg viewBox="0 0 8 8" width="12" height="12" shapeRendering="crispEdges" aria-hidden="true">
+                        <path d={PERAN[kunci].ikon} fill="currentColor" />
+                      </svg>
+                      {PERAN[kunci].nama}
                     </span>
-                  );
-                })}
+                  ))}
+                  {!a.lencana.length && <span className={s.kosong}>belum punya peran</span>}
+                </span>
               </li>
             ))}
           </ul>

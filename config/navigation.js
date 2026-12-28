@@ -31,7 +31,8 @@ const jenjang = educationConfig.jenjang[0] ?? null;
 const kelasLinks = jenjang
   ? jenjang.kelas.map((kelas) => ({
       label: kelas.nama,
-      href: `/${jenjang.slug}/${kelas.slug}`,
+      // Masuk lewat token: tokennya menentukan kelas A, B, atau C.
+      href: `/${jenjang.slug}`,
     }))
   : [];
 

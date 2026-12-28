@@ -44,6 +44,8 @@ export default async function KelasPage(props) {
   const kelas = getKelasBySlug(JENJANG_SLUG, params.kelas);
 
   if (!jenjang || !kelas) notFound();
+  // "/smk/10" (tanpa huruf rombel) diarahkan ke halaman token.
+  if (!kelas.slug.includes("-")) redirect("/smk");
 
   // Kelas hanya terbuka setelah token kelasnya dimasukkan di /smk.
   if (!(await punyaAksesKelas(kelas.slug))) redirect("/smk?galat=akses");
