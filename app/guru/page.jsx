@@ -158,6 +158,12 @@ export default async function PanelGuruPage() {
                 saja tanpa menjalankan ulang server.
               </p>
               <p className="panelAction">
+                <Link className="btn btnSecondary btnSm" href="/guru/murid">
+                  Daftar murid
+                </Link>
+                <Link className="btn btnSecondary btnSm" href="/guru/pengumuman">
+                  Pengumuman kelas
+                </Link>
                 <Link className="btn btnSecondary btnSm" href="/guru/token">
                   Kelola token
                   <IconArrowRight size={15} />

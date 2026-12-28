@@ -10,6 +10,7 @@
  * /guru/materi. Config hanya menyimpan nama dan deskripsi kelas.
  */
 
+import InfoKelas from "@/components/Kelas/InfoKelas";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getKelasBySlug, getJenjangBySlug } from "@/config/education";
@@ -103,6 +104,8 @@ export default async function KelasPage(props) {
           </div>
         </div>
       </section>
+
+      <InfoKelas kelas={kelas.slug} />
 
       <section className="content-section" aria-labelledby="materi-title">
         <div className="container">
