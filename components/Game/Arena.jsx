@@ -152,6 +152,13 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode, kode, setKode 
   const tamat = r && (r.selesai || (r.mode === "bos" ? bosMati || kalah : ko));
   const juara = merah === biru ? "SERI!" : merah > biru ? "TIM MERAH MENANG!" : "TIM BIRU MENANG!";
 
+  // Begitu permainan tamat, layar digulung ke papan skor.
+  const papan = useRef(null);
+  useEffect(() => {
+    if (tamat) papan.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [r?.id, Boolean(tamat)]);
+  const skorGame = <ol className={s.skor}>{d?.peringkat?.map(([nama, skor]) => <li key={nama}>{nama}: {skor}</li>)}</ol>;
+
   // Suara serangan mengikuti gerakan karakter.
   useEffect(() => {
     if (!aksi) return;
@@ -225,12 +232,17 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode, kode, setKode 
       )}
       {d && !r && <p className={s.tengah}>{kode ? "Room ini sudah ditutup." : guru ? "Belum ada soal kuis untuk kelas ini." : "Buat room atau masukkan kode room untuk mulai bermain."}</p>}
 
-      {(r?.nomor < 0 || tamat) && <Peringkat data={d.peringkatKelas} satuan="poin" />}
-
       {r && (
         <>
           <h2>{r.mode === "duel" ? "Kuis Duel" : "Bos Kuis"}</h2>
           <p>{d.pemain} pemain{!guru && d.aku?.gabung && ` · skormu ${d.aku.skor}`}</p>
+
+          {tamat && (
+            <div ref={papan} className={s.papan}>
+              <p className={s.hasil}>{r.mode === "duel" ? juara : bosMati ? "KELAS MENANG!" : "GAME OVER"}</p>
+              {r.mode === "duel" && skorGame}
+            </div>
+          )}
 
           {(() => {
             const bos = r.mode === "bos";
@@ -382,15 +394,7 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode, kode, setKode 
             </>
           )}
 
-          {tamat && (
-            <p className={s.hasil}>
-              {r.mode === "duel" ? juara : bosMati ? "KELAS MENANG!" : "GAME OVER"}
-            </p>
-          )}
-
-          {r.mode === "duel" && (!d.sisa || tamat) && (
-            <ol>{d.peringkat.map(([nama, skor]) => <li key={nama}>{nama}: {skor}</li>)}</ol>
-          )}
+          {r.mode === "duel" && !d.sisa && !tamat && skorGame}
 
           {tamat && !guru && d.aku?.gabung && (
             <div className={s.tengah}>
@@ -414,6 +418,8 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode, kode, setKode 
           )}
         </>
       )}
+
+      {(r?.nomor < 0 || tamat) && <Peringkat data={d.peringkatKelas} satuan="poin" />}
     </div>
   );
 }

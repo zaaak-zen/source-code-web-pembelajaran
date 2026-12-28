@@ -200,3 +200,10 @@
   letter-spacing: 0.2em;
 }
 .menu input::placeholder { color: #6b6684; }
+
+/* Papan skor akhir, tampil di atas arena */
+.papan{text-align:center;scroll-margin-top:12px}
+.skor{list-style-position:inside;padding:0;text-align:center}
+/* Tombol Hari ini / Minggu ini agar terbaca di latar gelap */
+.arena :global(.btnSecondary){color:#fff;border-color:#fff6}
+.arena :global(.btnSecondary[aria-pressed="true"]){color:#ffd23f;border-color:#ffd23f}
