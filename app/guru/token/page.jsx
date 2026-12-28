@@ -180,6 +180,14 @@ async function buatTokenPerangkatHandler() {
     redirect("/guru/token?galat=simpan");
   }
 
+  // Ikatan HP dibuat dari token lama, jadi dilepas agar siswa tidak tertolak.
+  // Catatan kehadiran tetap tersimpan.
+  const { error: galatLepas } = await supabase
+    .from("absensi")
+    .update({ perangkat_hash: null })
+    .not("perangkat_hash", "is", null);
+  if (galatLepas) console.error("Token perangkat: gagal melepas ikatan.", galatLepas.message);
+
   lupakanTokenPerangkat();
   revalidatePath("/guru/token");
   revalidatePath("/smk");
@@ -204,6 +212,14 @@ async function cabutTokenPerangkat() {
     console.error("Token perangkat: gagal mencabut.", error.message);
     redirect("/guru/token?galat=simpan");
   }
+
+  // Ikatan HP dibuat dari token lama, jadi dilepas agar siswa tidak tertolak.
+  // Catatan kehadiran tetap tersimpan.
+  const { error: galatLepas } = await supabase
+    .from("absensi")
+    .update({ perangkat_hash: null })
+    .not("perangkat_hash", "is", null);
+  if (galatLepas) console.error("Token perangkat: gagal melepas ikatan.", galatLepas.message);
 
   lupakanTokenPerangkat();
   revalidatePath("/guru/token");
