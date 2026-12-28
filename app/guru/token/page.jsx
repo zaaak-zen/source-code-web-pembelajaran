@@ -323,13 +323,14 @@ export default async function TokenPage(props) {
                 </ol>
               </div>
 
-              <form action={tambahKelas} className="card">
-                <h2 className="dashSectionTitle">Tambah kelas</h2>
-                <label>
-                  Huruf kelas 10{" "}
-                  <input name="huruf" required maxLength={1} pattern="[A-Za-z]" placeholder="D" size={3} />
-                </label>{" "}
-                <button type="submit" className="btn btnSecondary btnSm">Tambah</button>
+              <form action={tambahKelas} style={{ margin: "2rem 0" }}>
+                <label className="authLabel" htmlFor="huruf" style={{ display: "block", marginBottom: 8 }}>
+                  Tambah kelas 10 (isi hurufnya)
+                </label>
+                <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
+                  <input id="huruf" name="huruf" className="authInput" required maxLength={1} pattern="[A-Za-z]" placeholder="D" autoComplete="off" style={{ width: "6rem", textAlign: "center", textTransform: "uppercase" }} />
+                  <button type="submit" className="btn btnPrimary">Tambah kelas</button>
+                </div>
               </form>
 
               <div className="dashSectionHead">
@@ -419,15 +420,6 @@ export default async function TokenPage(props) {
               </p>
 
               {/* Kunci perangkat: satu token untuk seluruh sekolah. */}
-              <form action={tambahKelas} className="card">
-                <h2 className="dashSectionTitle">Tambah kelas</h2>
-                <label>
-                  Huruf kelas 10{" "}
-                  <input name="huruf" required maxLength={1} pattern="[A-Za-z]" placeholder="D" size={3} />
-                </label>{" "}
-                <button type="submit" className="btn btnSecondary btnSm">Tambah</button>
-              </form>
-
               <div className="dashSectionHead">
                 <h2 className="dashSectionTitle">Token perangkat absensi</h2>
               </div>
