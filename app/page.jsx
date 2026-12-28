@@ -35,8 +35,8 @@ const creatorGroup = {
   members: [
     {
       name: "M.Tirtarakha Al Azhar",
-      role: "Tim Pengembang",
-      links: [],
+      role: "PERANCANGAN FITUR DAN PENGEMBANGAN WEBSITE",
+      links: ["https://www.instagram.com/rkhaazq?lqvp=YnZic28xdzhsYjZ2"],
       foto: "/tim/tirtarakha/rakha.jpeg",
       video: { src: "/tim/tirtarakha/rakha.mp4", poster: "/tim/tirtarakha/rakha.jpeg" },
       lagu: "/tim/tirtarakha/lagu.mp3",
@@ -48,8 +48,8 @@ const creatorGroup = {
     },
     {
       name: "Rivana Ahmad Gustiawan",
-      role: "Tim Pengembang",
-      links: [],
+      role: "SISTEM ALUR PEMBELAJARAN",
+      links: ["https://www.instagram.com/shaivananeera1970?cnvx=OGhzd3dqdTUzbHY2"],
       foto: "/tim/rivana/rivana.jpeg",
       video: { src: "/tim/rivana/rivana.mp4", poster: "/tim/rivana/rivana.jpeg" },
       lagu: "/tim/rivana/lagu.mp3",
@@ -61,8 +61,8 @@ const creatorGroup = {
     },
     {
       name: "Aditya Arief Maulana",
-      role: "Tim Pengembang",
-      links: [],
+      role: "VIDEO PEMBELAJARAN ANIMASI< DAN NARATOR.",
+      links: ["https://www.instagram.com/adtyaarfm_?knvt=bjh4dTFmZGxrbDM1"],
       foto: "/tim/aditya/adit.jpeg",
       video: { src: "/tim/aditya/adit.mp4", poster: "/tim/aditya/adit.jpeg" },
       lagu: "/tim/aditya/lagu.mp3",
@@ -74,8 +74,8 @@ const creatorGroup = {
     },
     {
       name: "Muhammad Hamdan",
-      role: "Tim Pengembang",
-      links: [],
+      role: "PROFILE DAN OBSERVASI LANJUTAN",
+      links: ["https://www.instagram.com/h4mdann_?cnvx=NXUxZzJ6ZG5sc2x0"],
       foto: "/tim/hamdan/hamdan.jpeg",
       video: { src: "/tim/hamdan/hamdan.mp4", poster: "/tim/hamdan/hamdan.jpeg" },
       lagu: "/tim/hamdan/lagu.mp3",
