@@ -78,7 +78,7 @@ export default async function RekapNilaiPage(props) {
 
   let kueri = supabase
     .from("kuis_hasil")
-    .select("kelas, materi, skor, total")
+    .select("nama, kelas, materi, skor, total")
     .order("dibuat_pada", { ascending: false })
     .limit(BATAS_BARIS);
 
@@ -113,6 +113,20 @@ export default async function RekapNilaiPage(props) {
     peta.set(kunci, entri);
   }
 
+  // Per siswa: nilai terbaik tiap materi dan berapa kali mengerjakan.
+  const petaSiswa = new Map();
+  for (const baris of data ?? []) {
+    if (!baris.nama || !(baris.total > 0)) continue;
+    const kunci = `${baris.kelas}|${baris.nama}|${baris.materi}`;
+    const entri = petaSiswa.get(kunci) ?? { kunci, kelas: baris.kelas, nama: baris.nama, materi: baris.materi, terbaik: 0, kali: 0 };
+    entri.kali += 1;
+    entri.terbaik = Math.max(entri.terbaik, (baris.skor / baris.total) * 100);
+    petaSiswa.set(kunci, entri);
+  }
+  const perSiswa = [...petaSiswa.values()].sort(
+    (a, b) => a.kelas.localeCompare(b.kelas) || a.nama.localeCompare(b.nama) || a.materi.localeCompare(b.materi)
+  );
+
   // Materi dengan rata-rata terendah tampil lebih dulu: guru langsung melihat
   // bagian yang paling perlu diperbaiki.
   const rekap = [...peta.values()]
@@ -142,9 +156,7 @@ export default async function RekapNilaiPage(props) {
           <p className="eyebrow">Rekap nilai</p>
           <h1 className="page-title">Rekap nilai kuis</h1>
           <p className="page-lead">
-            Statistik agregat hasil kuis per materi. Rekap bersifat anonim:
-            setiap baris adalah satu pengerjaan, bukan satu siswa, sehingga satu
-            siswa yang mengulang kuis terhitung lebih dari sekali.
+            Ringkasan hasil kuis per materi, lalu rincian nilai tiap siswa.
           </p>
 
           <div className="pageMeta">
@@ -241,8 +253,7 @@ export default async function RekapNilaiPage(props) {
 
           <p className="rekapNote">
             Persentase dihitung dari jumlah jawaban benar dibagi jumlah soal
-            materi tersebut. Data tidak dapat dirinci per siswa karena hasil
-            kuis disimpan tanpa identitas.
+            materi tersebut. Rincian per siswa ada di bawah.
           </p>
 
           <div className="absenActions">
@@ -251,6 +262,40 @@ export default async function RekapNilaiPage(props) {
               Kembali ke panel
             </Link>
           </div>
+        </div>
+      </section>
+
+      <section className="content-section" aria-label="Nilai per siswa">
+        <div className="container">
+          <h2 className="dashSectionTitle">Nilai per siswa</h2>
+          {!perSiswa.length ? (
+            <p className="emptyState">Belum ada nilai yang tercatat dengan nama siswa.</p>
+          ) : (
+            <div className="dashboardTableWrapper">
+              <table className="dashboardTable">
+                <thead>
+                  <tr>
+                    <th scope="col">Nama</th>
+                    <th scope="col">Kelas</th>
+                    <th scope="col">Materi</th>
+                    <th scope="col">Nilai terbaik</th>
+                    <th scope="col">Dikerjakan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {perSiswa.map((item) => (
+                    <tr key={item.kunci}>
+                      <td>{item.nama}</td>
+                      <td>{labelKelas(item.kelas)}</td>
+                      <td>{judulMateri.get(`${item.kelas.split("-")[0]}|${item.materi}`) ?? item.materi}</td>
+                      <td>{formatPersen(item.terbaik)}</td>
+                      <td>{item.kali} kali</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </section>
     </main>
