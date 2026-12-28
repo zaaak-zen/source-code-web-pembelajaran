@@ -4,11 +4,11 @@ import s from "./InfoKelas.module.css";
 // Lencana dihitung otomatis dari data, jadi guru tidak perlu membagikannya.
 // Urutan = peringkat peran; yang paling atas menentukan warna nama.
 const PERAN = {
-  juara: { nama: "JUARA GAME", warna: "#b48cff", teks: "Skor game tertinggi di kelas",
+  juara: { nama: "Juara game", warna: "#b48cff", teks: "Skor game tertinggi di kelas",
     ikon: "M0 1h1v2h1v1h1V1h2v3h1V3h1V1h1v6H0z" },
-  sempurna: { nama: "NILAI SEMPURNA", warna: "#ffd23f", teks: "Pernah benar semua di kuis",
+  sempurna: { nama: "Nilai sempurna", warna: "#ffd23f", teks: "Pernah benar semua di kuis",
     ikon: "M3 0h2v3h3v2H6v3H5V6H3v2H2V5H0V3h3z" },
-  hadir: { nama: "RAJIN HADIR", warna: "#4ee08a", teks: "Hadir 5 kali atau lebih",
+  hadir: { nama: "Rajin hadir", warna: "#4ee08a", teks: "Hadir 5 kali atau lebih",
     ikon: "M6 1h2v2H7v1H6v1H5v1H4v1H2V6H1V5H0V3h2v1h2V3h1V2h1z" },
 };
 
@@ -41,7 +41,7 @@ async function ambil(kelas) {
 export default async function InfoKelas({ kelas }) {
   const { pengumuman, anggota } = await ambil(kelas);
   return (
-    <section className="content-section" aria-label="Info kelas">
+    <section className="content-section" aria-label="Info kelas" style={{ paddingBottom: 0 }}>
       <div className="container">
         {pengumuman.length > 0 && (
           <>
@@ -59,18 +59,21 @@ export default async function InfoKelas({ kelas }) {
           <ul className={s.anggota}>
             {anggota.map((a) => (
               <li key={a.id}>
-                <span className={s.nama} style={{ color: PERAN[a.lencana[0]]?.warna }}>{a.nama}</span>
-                <span className={s.daftarPeran}>
-                  {a.lencana.map((kunci) => (
-                    <span key={kunci} className={s.peran} style={{ "--warna": PERAN[kunci].warna }} title={PERAN[kunci].teks}>
-                      <svg viewBox="0 0 8 8" width="12" height="12" shapeRendering="crispEdges" aria-hidden="true">
-                        <path d={PERAN[kunci].ikon} fill="currentColor" />
-                      </svg>
-                      {PERAN[kunci].nama}
-                    </span>
-                  ))}
-                  {!a.lencana.length && <span className={s.kosong}>belum punya peran</span>}
-                </span>
+                <span className={s.avatar} style={{ "--warna": PERAN[a.lencana[0]]?.warna }} aria-hidden="true">{a.nama.charAt(0)}</span>
+                <div>
+                  <span className={s.nama}>{a.nama}</span>
+                  <span className={s.daftarPeran}>
+                    {a.lencana.map((kunci) => (
+                      <span key={kunci} className={s.peran} title={PERAN[kunci].teks}>
+                        <svg viewBox="0 0 8 8" shapeRendering="crispEdges" style={{ "--warna": PERAN[kunci].warna }} aria-hidden="true">
+                          <path d={PERAN[kunci].ikon} fill="currentColor" />
+                        </svg>
+                        {PERAN[kunci].nama}
+                      </span>
+                    ))}
+                    {!a.lencana.length && <span className={s.kosong}>Belum punya peran</span>}
+                  </span>
+                </div>
               </li>
             ))}
           </ul>

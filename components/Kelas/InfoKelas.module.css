@@ -1,8 +1,10 @@
-/* Panel gelap ala daftar anggota Discord, dengan sudut pixel */
-.anggota{list-style:none;margin:12px 0 0;padding:8px 16px;background:#1e1f2b;color:#e7e7ee;box-shadow:0 -4px 0 #1e1f2b,0 4px 0 #1e1f2b,-4px 0 0 #1e1f2b,4px 0 0 #1e1f2b;font-family:ui-monospace,"Courier New",monospace}
-.anggota li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 0;border-bottom:2px dashed #ffffff1f}
-.anggota li:last-child{border-bottom:0}
-.nama{min-width:9rem;font-weight:700;font-size:15px}
-.daftarPeran{display:flex;flex-wrap:wrap;gap:10px}
-.peran{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--warna);background:#2b2d3d;box-shadow:0 -2px 0 var(--warna),0 2px 0 var(--warna),-2px 0 0 var(--warna),2px 0 0 var(--warna)}
-.kosong{font-size:12px;color:#9a9cb0}
+/* Kartu anggota: mengikuti warna dan huruf situs, pixel hanya sebagai aksen */
+.anggota{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.anggota li{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid rgba(128,128,128,.35)}
+/* Avatar kotak bersudut pixel berisi huruf depan */
+.avatar{flex:none;width:44px;height:44px;display:grid;place-items:center;font-weight:700;font-size:20px;color:#161512;text-transform:uppercase;background:var(--warna,#cfc8ba);clip-path:polygon(8px 0,36px 0,36px 4px,40px 4px,40px 8px,100% 8px,100% 36px,40px 36px,40px 40px,36px 40px,36px 100%,8px 100%,8px 40px,4px 40px,4px 36px,0 36px,0 8px,4px 8px,4px 4px,8px 4px)}
+.nama{display:block;font-weight:600;margin-bottom:8px}
+.daftarPeran{display:flex;flex-wrap:wrap;gap:6px}
+.peran{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border:1px solid rgba(128,128,128,.35);border-radius:999px;font-size:13px}
+.peran svg{padding:2px;width:16px;height:16px;background:var(--warna);color:#161512}
+.kosong{font-size:13px;opacity:.65}
