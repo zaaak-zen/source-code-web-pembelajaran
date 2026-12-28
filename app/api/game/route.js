@@ -208,7 +208,7 @@ export async function GET(request) {
       setuju: baris.filter((b) => b.nomor === -2).map((b) => b.nama),
       duel: { hp: hpTim, anggota, combo, penyerang: juara[r.nomor]?.nama ?? null },
       // Baris bernomor -1 = daftar gabung. Poin = karakter + 10 x nomor soal pertama yang dihitung.
-      daftar: baris.filter((b) => b.nomor === -1).map((b) => ({ nama: b.nama, karakter: b.poin % 10 })).sort((a, b) => a.nama.localeCompare(b.nama)),
+      daftar: baris.filter((b) => b.nomor === -1).map((b) => ({ nama: b.nama, karakter: b.poin % 10, tim: timDi(b.nama) })).sort((a, b) => a.nama.localeCompare(b.nama)),
       peringkat: Object.entries(skor).sort((a, b) => b[1] - a[1]).slice(0, 5),
       bos: { hp: Math.max(0, hpBos - benar), maks: hpBos, kelas: Math.max(0, hpKelas - salah), maksKelas: hpKelas },
       aku: aku.nama && {

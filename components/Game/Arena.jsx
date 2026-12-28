@@ -242,26 +242,31 @@ function Ruang({ kelas, guru = false, materi = [], mode, setMode, kode, setKode 
             const gerak = (i, serang = true) =>
               habis(i) ? "kalah" : aksi?.kena === i ? "kena" : aksi && serang ? (r.nomor % 2 ? "serang2" : "serang") : "idle";
             const maju = (i) => (aksi && aksi.kena !== i ? (i ? s.serangKiri : s.serang) : aksi ? s.kena : "");
-            const petarung = (sisi, asli) => (!guru && d.aku?.gabung && d.aku.tim === sisi ? TIM_BOS[d.aku.karakter] : { sprite: asli });
+            // Duel 1 lawan 1: tiap sisi memakai karakter dan nama siswanya sendiri.
+            const solo = (sisi) => (satuLawanSatu ? d.daftar.find((p) => p.tim === sisi) : null);
+            const petarung = (sisi, asli) => {
+              if (solo(sisi)) return TIM_BOS[solo(sisi).karakter] ?? { sprite: asli };
+              return !guru && d.aku?.gabung && d.aku.tim === sisi ? TIM_BOS[d.aku.karakter] : { sprite: asli };
+            };
             const bersama = bos && rantai.current >= 3;
             const giliran = r.nomor % jumlah;
             // Karakter sendiri ditaruh paling depan.
             const regu = [...d.daftar].sort((a, b) => (b.nama === d.aku?.nama) - (a.nama === d.aku?.nama));
             const label = (nama, i = 0) => nama && <span className={s.nama} data-baris={i % 3}>{nama.split(" ")[0]}</span>;
-            const namaDuel = (sisi) => label(!guru && d.aku?.gabung && d.aku.tim === sisi ? d.aku.nama : sisi ? "TIM BIRU" : "TIM MERAH");
+            const namaDuel = (sisi) => label(solo(sisi)?.nama ?? (satuLawanSatu ? "Menunggu lawan" : !guru && d.aku?.gabung && d.aku.tim === sisi ? d.aku.nama : sisi ? "TIM BIRU" : "TIM MERAH"));
             return (
               <div key={r.id} className={`${s.panggung} ${bos ? s.gua : ""} ${aksi ? s.guncang : ""}`}>
                 <div className={s.hud}>
                   {bos ? (
                     <Nyawa label="KELAS" isi={d.bos.kelas} maks={d.bos.maksKelas} wajah={<Aktor sprite="ronin" />} />
                   ) : (
-                    <Nyawa label={`MERAH x${d.duel.anggota[0]}`} isi={d.duel.hp[0]} maks={100} wajah={<Aktor sprite="ronin" />} />
+                    <Nyawa label={satuLawanSatu ? (solo(0)?.nama ?? "Menunggu") : `MERAH x${d.duel.anggota[0]}`} isi={d.duel.hp[0]} maks={100} wajah={<Aktor sprite="ronin" />} />
                   )}
                   <b key={d.sisa} className={`${s.waktu} ${d.soal && d.sisa <= 5 ? s.genting : ""}`}>{d.soal ? d.sisa : "VS"}</b>
                   {bos ? (
                     <Nyawa label={BOS.nama} isi={d.bos.hp} maks={d.bos.maks} wajah={<Aktor sprite={BOS.sprite} warna={BOS.warna} arah={-1} />} />
                   ) : (
-                    <Nyawa label={`BIRU x${d.duel.anggota[1]}`} isi={d.duel.hp[1]} maks={100} wajah={<Aktor sprite="kenji" />} />
+                    <Nyawa label={satuLawanSatu ? (solo(1)?.nama ?? "Menunggu") : `BIRU x${d.duel.anggota[1]}`} isi={d.duel.hp[1]} maks={100} wajah={<Aktor sprite="kenji" />} />
                   )}
                 </div>
                 {bos && (
