@@ -5,7 +5,7 @@ import siteConfig from "@/config/site";
 export default function manifest() {
   return {
     id: "/",
-    name: `${siteConfig.name} — ${siteConfig.tagline}`,
+    name: siteConfig.name,
     short_name: siteConfig.name,
     description: siteConfig.description,
     lang: siteConfig.language,
