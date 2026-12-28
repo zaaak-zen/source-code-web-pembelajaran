@@ -184,3 +184,19 @@
 .lawan>.raja .aktor[data-isi]{--tinggi:calc(clamp(130px,32vw,220px) * var(--besar, 1));--u:calc(var(--tinggi) / var(--isi));margin-top:calc(var(--tinggi) - var(--u))}
 .wajah .aktor[data-isi]{--u:calc(40px / var(--isi));margin:calc(34px - var(--u)) 0 0 calc(16px - var(--u) / 2)}
 .tebas[data-senjata="sihir"]{background-image:url(/arena/tebas-sihir.png)}
+
+/* Kotak kode room: teks gelap di latar terang, di mode apa pun. */
+.menu input {
+  width: 8em;
+  padding: 8px;
+  background: #fff;
+  color: #14102a;
+  caret-color: #14102a;
+  border: 4px solid #000;
+  font: inherit;
+  font-size: 16px;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+.menu input::placeholder { color: #6b6684; }
