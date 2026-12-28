@@ -1,3 +1,4 @@
+import { daftarRombel } from "@/lib/kelas/daftar";
 import Link from "next/link";
 import { Suspense } from "react";
 import { existsSync } from "node:fs";
@@ -226,7 +227,8 @@ function StatsAngka({ jumlahMateri = "—", jumlahKuis = "—" }) {
 }
 
 /** Daftar kelas beserta jumlah materinya. */
-function IndeksKelas({ perKelas }) {
+async function IndeksKelas({ perKelas }) {
+  const rombel = await daftarRombel();
   return (
     <ol className="heroIndexList">
       {daftarKelasSemua.map((kelas, index) => (
@@ -237,7 +239,9 @@ function IndeksKelas({ perKelas }) {
             </span>
             <span>
               <span className="heroIndexName">{kelas.nama}</span>
-              <span className="heroIndexMeta">{perKelas(kelas.slug)} materi</span>
+              <span className="heroIndexMeta">
+                {perKelas(kelas.slug)} materi · Rombel {rombel.filter((r) => r.slug.startsWith(`${kelas.slug}-`)).map((r) => r.slug.split("-")[1].toUpperCase()).join(", ")}
+              </span>
             </span>
             <IconArrowRight
               size={18}

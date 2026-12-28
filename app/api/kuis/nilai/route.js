@@ -1,3 +1,4 @@
+import { petaPeran } from "@/lib/kelas/peran-peta";
 import { bacaTokenKuis } from "@/lib/kuis/token";
 import { namaSiswaAbsen } from "@/lib/kelas/absensi";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -226,5 +227,6 @@ export async function POST(request) {
 
   const peringkatKelas = supabase ? await ambilPeringkatKelas(supabase, data.kelas) : null;
 
+  if (peringkatKelas) peringkatKelas.peran = await petaPeran(supabase, data.kelas);
   return respons({ skor, total, hasil, tersimpan, papanSkor, peringkatKelas });
 }

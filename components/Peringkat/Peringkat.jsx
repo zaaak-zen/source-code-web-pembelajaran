@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PERAN } from "@/lib/kelas/peran";
 
 export default function Peringkat({ data, satuan }) {
   const [periode, setPeriode] = useState("harian");
@@ -16,7 +17,17 @@ export default function Peringkat({ data, satuan }) {
       ))}
       {data[periode].length === 0 && <p>Belum ada skor.</p>}
       {data[periode].map(([nama, skor], i) => (
-        <p key={nama}>{i + 1}. {nama} · {skor} {satuan}</p>
+        <p key={nama}>
+          {i + 1}. {nama}
+          {data.peran?.[nama]?.map((k) => (
+            <svg key={k} viewBox="0 0 8 8" width="14" height="14" shapeRendering="crispEdges" role="img" aria-label={PERAN[k].nama}
+              style={{ marginLeft: 6, verticalAlign: "-2px", padding: 2, background: PERAN[k].warna, color: "#161512" }}>
+              <title>{PERAN[k].nama}</title>
+              <path d={PERAN[k].ikon} fill="currentColor" />
+            </svg>
+          ))}
+          {" "}· {skor} {satuan}
+        </p>
       ))}
     </div>
   );

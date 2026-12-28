@@ -71,7 +71,25 @@ async function tambahKelas(formData) {
   const { error } = await createSupabaseServerClient().from("rombel").upsert({ slug });
   if (error) redirect("/guru/token?galat=simpan");
   revalidatePath("/guru", "layout");
-  revalidatePath("/smk");
+  revalidatePath("/", "layout");
+  redirect("/guru/token");
+}
+
+async function gantiKelas(formData) {
+  "use server";
+
+  if (!(await punyaAkses())) redirect("/guru/login");
+  const lama = String(formData.get("lama") ?? "");
+  const baru = `10-${String(formData.get("huruf") ?? "").trim().toLowerCase()}`;
+  if (!/^10-[a-z]$/.test(baru)) redirect("/guru/token?galat=kelas");
+  // Fungsi database memindahkan semua data sekaligus; gagal satu, batal semua.
+  const { error } = await createSupabaseServerClient().rpc("ganti_rombel", { lama, baru });
+  if (error) {
+    console.error("Ganti kelas:", error.message);
+    redirect("/guru/token?galat=ganti");
+  }
+  lupakanToken();
+  revalidatePath("/", "layout");
   redirect("/guru/token");
 }
 
@@ -90,7 +108,7 @@ async function hapusKelas(formData) {
   if (gagal) redirect("/guru/token?galat=simpan");
   lupakanToken();
   revalidatePath("/guru", "layout");
-  revalidatePath("/smk");
+  revalidatePath("/", "layout");
   redirect("/guru/token");
 }
 
@@ -366,6 +384,23 @@ export default async function TokenPage(props) {
                   <input id="huruf" name="huruf" className="authInput" required maxLength={1} pattern="[A-Za-z]" placeholder="D" autoComplete="off" style={{ width: "6rem", textAlign: "center", textTransform: "uppercase" }} />
                   <button type="submit" className="btn btnPrimary">Tambah kelas</button>
                 </div>
+              </form>
+
+              <form action={gantiKelas} style={{ margin: "2rem 0" }}>
+                <label className="authLabel" htmlFor="lama" style={{ display: "block", marginBottom: 8 }}>
+                  Ganti huruf kelas
+                </label>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <select id="lama" name="lama" className="authInput" required defaultValue="" style={{ width: "12rem" }}>
+                    <option value="" disabled>Pilih kelas</option>
+                    {daftarKelas.map((item) => <option key={item.slug} value={item.slug}>{item.nama}</option>)}
+                  </select>
+                  <input name="huruf" aria-label="Huruf baru" className="authInput" required maxLength={1} pattern="[A-Za-z]" placeholder="E" autoComplete="off" style={{ width: "6rem", textAlign: "center", textTransform: "uppercase" }} />
+                  <button type="submit" className="btn btnSecondary">Ganti</button>
+                </div>
+                {searchParams?.galat === "ganti" && (
+                  <p className="authMessage authMessageError" role="alert">Gagal diganti. Pastikan huruf baru belum dipakai dan sql/ganti-rombel.sql sudah dijalankan.</p>
+                )}
               </form>
 
               <form action={hapusKelas} style={{ margin: "2rem 0" }}>

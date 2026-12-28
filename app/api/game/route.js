@@ -1,3 +1,4 @@
+import { petaPeran } from "@/lib/kelas/peran-peta";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { punyaAkses } from "@/lib/guru/akses";
 import { punyaAksesKelas } from "@/lib/kelas/akses";
@@ -199,7 +200,7 @@ export async function GET(request) {
     }
 
     return json({
-      peringkatKelas: await peringkatKelas(db, kelas),
+      peringkatKelas: { ...(await peringkatKelas(db, kelas)), peran: await petaPeran(db, kelas) },
       ruang: { id: r.id, mode: r.mode, nomor: r.nomor, jumlah: r.soal.length, selesai },
       mulaiDalam: r.nomor < 0 && baris.length && !(satu && gabungan.length < 2) ? Math.max(0, Math.ceil(TUNGGU - (Date.now() - Date.parse(r.mulai_pada)) / 1000)) : 0,
       sisa: direbut ? 0 : Math.ceil(sisa),
