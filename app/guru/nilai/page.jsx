@@ -71,6 +71,22 @@ function daftarSemester(jumlahTahun = 3) {
   return hasil;
 }
 
+/*
+ * Tautan unduhan CSV yang bisa dibuka Excel. Pemisahnya titik koma (pengaturan
+ * Indonesia) dan diawali BOM agar huruf non-ASCII terbaca. Sel yang diawali
+ * = + - @ diberi tanda petik supaya nama ketikan siswa tidak dijalankan
+ * Excel sebagai rumus.
+ */
+function tautanCsv(baris) {
+  const sel = (nilai) => {
+    let teks = String(nilai ?? "");
+    if (/^[=+\-@\t\r]/.test(teks)) teks = `'${teks}`;
+    return `"${teks.replace(/"/g, '""')}"`;
+  };
+  const isi = baris.map((kolom) => kolom.map(sel).join(";")).join("\r\n");
+  return `data:text/csv;charset=utf-8,${encodeURIComponent(`\uFEFF${isi}`)}`;
+}
+
 function formatPersen(nilai) {
   return `${Math.round(nilai)}%`;
 }
@@ -187,6 +203,30 @@ export default async function RekapNilaiPage(props) {
     }))
     .sort((a, b) => a.rataRata - b.rataRata);
 
+  const judul = (item) =>
+    judulMateri.get(`${item.kelas.split("-")[0]}|${item.materi}`) ?? item.materi;
+  const akhiranBerkas = `${kelas || "semua-kelas"}-${semester?.nilai ?? "semua-waktu"}`;
+
+  const csvRata = tautanCsv([
+    ["Nama", "Kelas", "Materi dikerjakan", "Rata-rata"],
+    ...rataSiswa.map((item) => [
+      item.nama,
+      labelKelas(item.kelas),
+      item.materi,
+      Math.round(item.jumlah / item.materi),
+    ]),
+  ]);
+  const csvRincian = tautanCsv([
+    ["Nama", "Kelas", "Materi", "Nilai terbaik", "Dikerjakan"],
+    ...perSiswa.map((item) => [
+      item.nama,
+      labelKelas(item.kelas),
+      judul(item),
+      Math.round(item.terbaik),
+      item.kali,
+    ]),
+  ]);
+
   const totalPengerjaan = rekap.reduce((jumlah, item) => jumlah + item.jumlah, 0);
   const rataKeseluruhan =
     totalPengerjaan > 0
@@ -274,6 +314,17 @@ export default async function RekapNilaiPage(props) {
               Tampilkan
             </button>
           </form>
+
+          {perSiswa.length ? (
+            <div className="absenActions">
+              <a className="btn btnSecondary" href={csvRata} download={`rata-rata-${akhiranBerkas}.csv`}>
+                Unduh rata-rata (Excel)
+              </a>
+              <a className="btn btnSecondary" href={csvRincian} download={`rincian-nilai-${akhiranBerkas}.csv`}>
+                Unduh rincian (Excel)
+              </a>
+            </div>
+          ) : null}
         </div>
       </section>
 

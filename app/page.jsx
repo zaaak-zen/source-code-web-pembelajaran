@@ -61,7 +61,7 @@ const creatorGroup = {
     },
     {
       name: "Aditya Arief Maulana",
-      role: "VIDEO PEMBELAJARAN ANIMASI< DAN NARATOR.",
+      role: "VIDEO PEMBELAJARAN ANIMASI DAN NARATOR",
       links: ["https://www.instagram.com/adtyaarfm_?knvt=bjh4dTFmZGxrbDM1"],
       foto: "/tim/aditya/adit.jpeg",
       video: { src: "/tim/aditya/adit.mp4", poster: "/tim/aditya/adit.jpeg" },
@@ -283,7 +283,7 @@ function SectionHeading({ eyebrow, id, title, lead }) {
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const { school, galeri, sejarah, tahunBerdiri } = educationConfig;
+  const { school, galeri } = educationConfig;
   const jenjang = educationConfig.jenjang[0] ?? null;
   const daftarKelas = jenjang?.kelas ?? [];
   const videoSosialisasi = school.videoSosialisasi ?? null;
@@ -525,72 +525,6 @@ export default async function HomePage() {
                 </p>
               </li>
             </ul>
-          </div>
-        </section>
-
-        {/* ---------- Profil sekolah ---------- */}
-        <section className="section sectionAlt" aria-labelledby="profil-sekolah">
-          <div className="container">
-            <SectionHeading
-              eyebrow="Profil Sekolah"
-              id="profil-sekolah"
-              title="Tentang sekolah kami"
-            />
-
-            <div className="profileGrid">
-              <article className="profileCard">
-                <h3 className="profileName">{school.name}</h3>
-                <p className="profileDescription">{school.description}</p>
-              </article>
-
-              <ul className="profileList" aria-label="Informasi sekolah">
-                <li className="profileItem">
-                  <span className="profileItemIcon" aria-hidden="true">
-                    <IconCompass size={17} />
-                  </span>
-                  <span>
-                    <span className="profileLabel">Alamat</span>
-                    <span className="profileValue">{school.address}</span>
-                  </span>
-                </li>
-                <li className="profileItem">
-                  <span className="profileItemIcon" aria-hidden="true">
-                    <IconCalendar size={17} />
-                  </span>
-                  <span>
-                    <span className="profileLabel">Berdiri sejak</span>
-                    <span className="profileValue">{tahunBerdiri}</span>
-                  </span>
-                </li>
-                <li className="profileItem">
-                  <span className="profileItemIcon" aria-hidden="true">
-                    <IconBook size={17} />
-                  </span>
-                  <span>
-                    <span className="profileLabel">Jenjang</span>
-                    <span className="profileValue">
-                      {jenjang ? jenjang.nama : "Sekolah Menengah Kejuruan"}
-                    </span>
-                  </span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        {/* ---------- Sejarah ---------- */}
-        <section className="section" aria-labelledby="sejarah">
-          <div className="container">
-            <SectionHeading
-              eyebrow="Sejarah Sekolah"
-              id="sejarah"
-              title="Perjalanan sekolah kami"
-            />
-
-            <div className="visionBox">
-              <p className="vision-label">Berdiri sejak {tahunBerdiri}</p>
-              <p className="vision-text">{sejarah}</p>
-            </div>
           </div>
         </section>
 

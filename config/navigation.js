@@ -65,6 +65,11 @@ const navigationConfig = {
       children: [],
     },
     {
+      label: "Tentang",
+      href: "/tentang",
+      children: [],
+    },
+    {
       label: "Evaluasi",
       href: "https://evaluasi.teach.my.id/",
       children: [],
