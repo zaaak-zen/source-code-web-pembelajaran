@@ -172,20 +172,29 @@ export default async function MateriPage(props) {
   const kuisHref = `/${jenjang.slug}/${kelas.slug}/${materi.slug}/kuis`;
 
   /*
-   * Signed URL dibuat di server karena bucket privat. PDF mendapat dua tautan:
-   * satu untuk dipratinjau di iframe, satu dengan header unduhan. Word/PPT
-   * hanya mendapat tautan unduhan karena browser tidak bisa merendernya.
+   * Signed URL dibuat di server karena bucket privat. PDF dan PPT punya
+   * pratinjau di iframe serta tautan unduhan. PPT dipratinjau lewat penampil
+   * Office milik Microsoft, yang mengambil berkas dari signed URL. Word hanya
+   * bisa diunduh.
    */
   const berkas = Array.isArray(materi.berkas) ? materi.berkas : [];
   const berkasTampil = (
     await Promise.all(
-      berkas.map(async (item) => ({
-        ...item,
-        url: await urlBerkas(item.path, { unduh: item.nama }),
-        urlPratinjau: TIPE_BERKAS[item.tipe]?.pratinjau
-          ? await urlBerkas(item.path)
-          : null,
-      }))
+      berkas.map(async (item) => {
+        const url = await urlBerkas(item.path, { unduh: item.nama });
+        let urlPratinjau = null;
+
+        if (TIPE_BERKAS[item.tipe]?.pratinjau) {
+          urlPratinjau = await urlBerkas(item.path);
+        } else if (item.tipe === "pptx") {
+          const sumber = await urlBerkas(item.path);
+          if (sumber) {
+            urlPratinjau = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(sumber)}`;
+          }
+        }
+
+        return { ...item, url, urlPratinjau };
+      })
     )
   ).filter((item) => item.url);
 
@@ -322,7 +331,7 @@ export default async function MateriPage(props) {
               ))
             )}
 
-            {/* Berkas lampiran: PDF bisa dipratinjau, Word/PPT diunduh. */}
+            {/* Berkas lampiran: PDF/PPT bisa dipratinjau, Word diunduh. */}
             {berkasTampil.length > 0 ? (
               <section
                 id="berkas-materi"
@@ -363,7 +372,9 @@ export default async function MateriPage(props) {
 
                       {item.urlPratinjau ? (
                         <details className="berkasPratinjau">
-                          <summary>Pratinjau PDF</summary>
+                          <summary>
+                            Pratinjau {TIPE_BERKAS[item.tipe]?.label ?? "berkas"}
+                          </summary>
                           <iframe
                             src={item.urlPratinjau}
                             title={`Pratinjau ${item.nama}`}

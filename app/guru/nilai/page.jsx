@@ -41,6 +41,36 @@ function labelKelas(slug) {
   return getKelasBySlug("smk", slug)?.nama ?? `Kelas ${slug}`;
 }
 
+/*
+ * Semester ditulis "2026-1" (ganjil: Juli-Desember 2026) atau "2026-2"
+ * (genap: Januari-Juni 2027). Angka tahun = tahun awal ajaran. Batas waktu WIB.
+ */
+function daftarSemester(jumlahTahun = 3) {
+  const kini = new Date(Date.now() + 7 * 60 * 60 * 1000);
+  const tahunAjaran =
+    kini.getUTCMonth() >= 6 ? kini.getUTCFullYear() : kini.getUTCFullYear() - 1;
+  const hasil = [];
+
+  for (let t = tahunAjaran; t > tahunAjaran - jumlahTahun; t -= 1) {
+    hasil.push(
+      {
+        nilai: `${t}-2`,
+        label: `Genap ${t}/${t + 1}`,
+        dari: `${t + 1}-01-01T00:00:00+07:00`,
+        sampai: `${t + 1}-07-01T00:00:00+07:00`,
+      },
+      {
+        nilai: `${t}-1`,
+        label: `Ganjil ${t}/${t + 1}`,
+        dari: `${t}-07-01T00:00:00+07:00`,
+        sampai: `${t + 1}-01-01T00:00:00+07:00`,
+      }
+    );
+  }
+
+  return hasil;
+}
+
 function formatPersen(nilai) {
   return `${Math.round(nilai)}%`;
 }
@@ -76,6 +106,11 @@ export default async function RekapNilaiPage(props) {
     ? searchParams.kelas
     : "";
 
+  const pilihanSemester = daftarSemester();
+  const semester = pilihanSemester.find(
+    (item) => item.nilai === searchParams?.semester
+  );
+
   let kueri = supabase
     .from("kuis_hasil")
     .select("nama, kelas, materi, skor, total")
@@ -83,6 +118,11 @@ export default async function RekapNilaiPage(props) {
     .limit(BATAS_BARIS);
 
   if (kelas) kueri = kueri.eq("kelas", kelas);
+  if (semester) {
+    kueri = kueri
+      .gte("dibuat_pada", semester.dari)
+      .lt("dibuat_pada", semester.sampai);
+  }
 
   const { data, error } = await kueri;
 
@@ -126,6 +166,17 @@ export default async function RekapNilaiPage(props) {
   const perSiswa = [...petaSiswa.values()].sort(
     (a, b) => a.kelas.localeCompare(b.kelas) || a.nama.localeCompare(b.nama) || a.materi.localeCompare(b.materi)
   );
+
+  // Rata-rata per siswa: dari nilai terbaik tiap materi yang sudah dikerjakan.
+  const petaRata = new Map();
+  for (const item of perSiswa) {
+    const kunci = `${item.kelas}|${item.nama}`;
+    const entri = petaRata.get(kunci) ?? { kunci, kelas: item.kelas, nama: item.nama, materi: 0, jumlah: 0 };
+    entri.materi += 1;
+    entri.jumlah += item.terbaik;
+    petaRata.set(kunci, entri);
+  }
+  const rataSiswa = [...petaRata.values()];
 
   // Materi dengan rata-rata terendah tampil lebih dulu: guru langsung melihat
   // bagian yang paling perlu diperbaiki.
@@ -200,6 +251,25 @@ export default async function RekapNilaiPage(props) {
               </select>
             </div>
 
+            <div className="authField">
+              <label className="authLabel" htmlFor="semester">
+                Semester
+              </label>
+              <select
+                className="authInput"
+                id="semester"
+                name="semester"
+                defaultValue={semester?.nilai ?? ""}
+              >
+                <option value="">Semua waktu</option>
+                {pilihanSemester.map((item) => (
+                  <option key={item.nilai} value={item.nilai}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <button className="btn btnSecondary" type="submit">
               Tampilkan
             </button>
@@ -216,7 +286,8 @@ export default async function RekapNilaiPage(props) {
             </p>
           ) : rekap.length === 0 ? (
             <p className="emptyState">
-              Belum ada hasil kuis{kelas ? ` di ${labelKelas(kelas)}` : ""}.
+              Belum ada hasil kuis{kelas ? ` di ${labelKelas(kelas)}` : ""}
+              {semester ? ` pada semester ${semester.label}` : ""}.
               Rekap akan terisi setelah siswa mengerjakan kuis.
             </p>
           ) : (
@@ -262,6 +333,40 @@ export default async function RekapNilaiPage(props) {
               Kembali ke panel
             </Link>
           </div>
+        </div>
+      </section>
+
+      <section className="content-section" aria-label="Rata-rata per siswa">
+        <div className="container">
+          <h2 className="dashSectionTitle">
+            Rata-rata per siswa{semester ? ` (${semester.label})` : ""}
+          </h2>
+          {!rataSiswa.length ? (
+            <p className="emptyState">Belum ada nilai yang tercatat dengan nama siswa.</p>
+          ) : (
+            <div className="dashboardTableWrapper">
+              <table className="dashboardTable">
+                <thead>
+                  <tr>
+                    <th scope="col">Nama</th>
+                    <th scope="col">Kelas</th>
+                    <th scope="col">Materi dikerjakan</th>
+                    <th scope="col">Rata-rata</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rataSiswa.map((item) => (
+                    <tr key={item.kunci}>
+                      <td>{item.nama}</td>
+                      <td>{labelKelas(item.kelas)}</td>
+                      <td>{item.materi}</td>
+                      <td>{formatPersen(item.jumlah / item.materi)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </section>
 
