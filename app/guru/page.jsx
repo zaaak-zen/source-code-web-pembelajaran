@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { punyaAkses } from "@/lib/guru/akses";
+import Ringkasan from "@/components/Guru/Ringkasan";
 import { TombolKeluarGuru } from "@/components/Guru/TombolKeluarGuru";
 import {
   IconArrowRight,
@@ -56,6 +57,8 @@ export default async function PanelGuruPage() {
           </div>
         </div>
       </header>
+
+      <Ringkasan />
 
       <section className="content-section" aria-label="Menu panel guru">
         <div className="container">

@@ -65,6 +65,11 @@ const navigationConfig = {
       children: [],
     },
     {
+      label: "Istilah",
+      href: "/istilah",
+      children: [],
+    },
+    {
       label: "Tentang",
       href: "/tentang",
       children: [],
